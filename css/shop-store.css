@@ -447,3 +447,22 @@ html.lb-open { overflow: hidden; }
 @media (max-width: 700px) {
   .st-lb__box { width: 100vw; height: 100dvh; max-height: none; border-radius: 0; border: 0; }
 }
+
+/* Revisi 130 - pilihan item Price Negotiation: daftar buatan sendiri, terbuka tepat di bawah kolom */
+.gc-inline .neg-dd { position: relative; }
+.gc-inline .neg-dd__native { display: none; }
+.gc-inline .neg-dd__btn { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; cursor: pointer; padding-right: 40px; font: inherit;
+  background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%); background-position: calc(100% - 20px) 55%, calc(100% - 14px) 55%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; }
+.gc-inline .neg-dd__btn:disabled { opacity: .55; cursor: not-allowed; }
+.gc-inline .neg-dd__val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gc-inline .neg-dd__panel { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; background: #1a1710; border: 1px solid rgba(232, 190, 110, .55); border-radius: 12px; box-shadow: 0 16px 40px rgba(0, 0, 0, .6); overflow: hidden; }
+.gc-inline .neg-dd__panel[hidden] { display: none; }
+.gc-inline .neg-dd__search { width: 100%; box-sizing: border-box; padding: 11px 14px; background: #120f0a; border: 0; border-bottom: 1px solid rgba(232, 190, 110, .3); color: var(--text); font: inherit; font-size: 15px; outline: none; }
+.gc-inline .neg-dd__list { list-style: none; margin: 0; padding: 4px 0; overflow-y: auto; overscroll-behavior: contain; max-height: 340px; }
+.gc-inline .neg-dd__group { padding: 10px 14px 6px; color: var(--gold); font-weight: 800; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; position: sticky; top: 0; background: #120f0a; }
+.gc-inline .neg-dd__opt { padding: 10px 14px; cursor: pointer; color: var(--text); }
+.gc-inline .neg-dd__opt.is-in { padding-left: 24px; }
+.gc-inline .neg-dd__opt:hover, .gc-inline .neg-dd__opt:focus { background: rgba(232, 190, 110, .14); }
+.gc-inline .neg-dd__opt.is-sel { background: rgba(232, 190, 110, .22); color: #fff; font-weight: 700; }
+.gc-inline .neg-dd__ph { opacity: .7; }
+.gc-inline .neg-dd__none { padding: 12px 14px; opacity: .7; }
