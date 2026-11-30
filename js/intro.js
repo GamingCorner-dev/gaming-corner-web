@@ -76,7 +76,8 @@
   /* Revisi 124 - tombol HOME langsung membuka landing page, sama seperti tombol SHOP: tanpa efek pintu, tanpa suara, tanpa jeda
      (efek keluar 1,5 detik di atas video latar yang membuat berat). Musik tetap dinyalakan lewat tombol Music. */
   function leaveFast() { if (leaving) return; leaving = true; seen(); closeNow(); }
-  enterBtn.addEventListener('click', leaveFast);
+  /* Revisi 135 - klik HOME langsung memutar musik (klik pengunjung = browser mengizinkan suara). Skip / Esc tetap tanpa musik. */
+  enterBtn.addEventListener('click', function () { try { if (window.__gcMusic) window.__gcMusic.on(); } catch (e) {} leaveFast(); });
   if (skipBtn) skipBtn.addEventListener('click', leaveFast);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') leaveFast(); });
 

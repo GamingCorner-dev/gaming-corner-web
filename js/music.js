@@ -99,8 +99,39 @@
     wanted = !wanted;
     pausedByVideo = false;
     render();
+    persist();
     if (wanted) start(); else stop();
   });
+
+  /* Revisi 135 - tombol HOME / SHOP di opening menyalakan musik otomatis.
+     Status musik (nyala/mati) diingat selama kunjungan, jadi halaman Shop ikut memutar musik begitu dibuka.
+     Kalau browser memblokir suara otomatis di halaman baru, musik menyala pada sentuhan/klik pertama. */
+  function persist() { try { sessionStorage.setItem('gcMusicOn', wanted ? '1' : '0'); } catch (e) {} }
+  window.__gcMusic = {
+    on: function () {
+      if (wanted) return;
+      wanted = true; pausedByVideo = false; render(); persist(); start();
+    }
+  };
+  (function resume() {
+    var on = false;
+    try { on = sessionStorage.getItem('gcMusicOn') === '1'; } catch (e) {}
+    if (!on) return;
+    var p;
+    try { p = audio.play(); } catch (e) { p = null; }
+    function ok() { wanted = true; render(); fadeTo(gain()); }
+    function arm() {
+      var evs = ['pointerdown', 'keydown', 'touchstart'];
+      function go(e) {
+        evs.forEach(function (n) { document.removeEventListener(n, go, true); });
+        if (e && e.target && btn.contains(e.target)) return;   // pengunjung menekan tombol Music sendiri: biarkan tombol bekerja normal
+        if (!wanted) { wanted = true; pausedByVideo = false; render(); start(); }
+      }
+      evs.forEach(function (n) { document.addEventListener(n, go, true); });
+    }
+    if (p && p.then) { p.then(ok).catch(arm); }
+    else if (p === null) { arm(); } else { ok(); }
+  })();
 
   // klip video diputar -> musik berhenti sementara; klip berhenti -> musik lanjut
   document.addEventListener('play', function (e) {

@@ -10,7 +10,7 @@
     var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; document.head.appendChild(l);
   });
   shopBtn.addEventListener('click', function () {
-    try { sessionStorage.setItem('gcIntroSeen', '1'); } catch (e) {}
+    try { sessionStorage.setItem('gcIntroSeen', '1'); sessionStorage.setItem('gcMusicOn', '1'); } catch (e) {}   /* Revisi 135: musik ikut menyala di halaman Shop */
     window.location.href = 'shop.html';
   });
 })();
