@@ -72,7 +72,27 @@
 .gc-brand .gc-intro__logo { width: clamp(84px, 21vmin, 190px); margin: 0; animation: none; filter: drop-shadow(0 6px 0 #2a1b0b); }
 .gc-intro__logo img { display: block; width: 100%; height: 100%; }
 .gc-brand__name { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; font-family: 'Oxanium', system-ui, sans-serif; font-weight: 800; letter-spacing: .12em; font-size: clamp(24px, min(6.4vw, 8vmin), 60px); text-align: left; }
-.gc-brand__name span { display: block; color: #F0C55E; padding: .06em 0; text-shadow: 3px 3px 0 #b9812a, 0 0 0 #2a1b0b, 0 6px 0 #2a1b0b, 3px 6px 0 #2a1b0b, -2px 2px 0 #2a1b0b, 4px 4px 0 #2a1b0b; }
+.gc-brand__name span { display: block; color: #F0C55E; padding: .06em 0; }
+/* Revisi 132 - tulisan GAMING CORNER: di PC tetap memakai bayangan lama. Di HP (layar sempit) bayangan lama (5 lapis dengan jarak tetap dalam piksel)
+   saling bertabrakan, jadi di sana dipakai bayangan yang tersusun rapi dengan satuan em (ikut mengecil bersama hurufnya). */
+.gc-brand__name span { text-shadow: 3px 3px 0 #b9812a, 0 0 0 #2a1b0b, 0 6px 0 #2a1b0b, 3px 6px 0 #2a1b0b, -2px 2px 0 #2a1b0b, 4px 4px 0 #2a1b0b; }
+@media (max-width: 700px) {
+  .gc-brand__name span {
+    text-shadow: .02em .02em 0 #b9812a,
+      .04em .04em 0 #b9812a,
+      .06em .06em 0 #b9812a,
+      .08em .08em 0 #2a1b0b,
+      .10em .10em 0 #2a1b0b,
+      .12em .12em 0 #2a1b0b,
+      .14em .14em 0 #2a1b0b,
+      .16em .16em 0 #2a1b0b,
+      .035em 0 0 #2a1b0b,
+      -.035em 0 0 #2a1b0b,
+      0 -.035em 0 #2a1b0b,
+      -.035em .035em 0 #2a1b0b,
+      -.035em -.035em 0 #2a1b0b,
+      .035em -.035em 0 #2a1b0b; }
+}
 .gc-brand__name span + span { color: #ffe9a8; }
 @media (prefers-reduced-motion: reduce) { .gc-brand { animation: none; } }
 
