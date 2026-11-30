@@ -311,7 +311,7 @@
           <p class="rc-hint" data-xcalc>Type how much Rupiah you want to exchange (minimum Rp 315).</p>
         </div>
         <ul class="rc-list" hidden>
-          <li class="rc-row" data-id="xch-buy" data-kind="xbuy" data-name="IDR to PHP" data-price="315" data-php="0" data-max="100000"></li>
+          <li class="rc-row" data-id="xch-idr" data-kind="xbuy" data-name="IDR to PHP" data-price="315" data-php="0" data-max="31500000"></li>
           <li class="rc-row" data-id="xch-sell" data-kind="xsell" data-name="PHP to IDR" data-price="270" data-php="1" data-max="100000"></li>
         </ul>
         <div class="info__cta"><button type="button" class="signup__btn" data-xadd disabled>Add to cart <span class="arr" aria-hidden="true">&rarr;</span></button></div>
@@ -394,8 +394,9 @@
             </div>
             <aside class="rc-summary" aria-label="Order summary">
               <h3 class="rc-summary__title">Order Summary</h3>
-              <div class="rc-summary__row"><span>Items</span><b class="rc-count">0</b></div>
-              <div class="rc-summary__row rc-summary__row--php"><span>Total in PHP</span><b class="rc-total-php">PHP 0</b></div>
+              <div class="rc-xinfo" data-xinfo hidden></div>
+              <div class="rc-summary__row" data-nox><span>Items</span><b class="rc-count">0</b></div>
+              <div class="rc-summary__row rc-summary__row--php" data-nox><span>Total in PHP</span><b class="rc-total-php">PHP 0</b></div>
               <div class="rc-sum"><span>Total</span><b class="rc-total">Rp 0</b></div>
               <button type="button" class="signup__btn rc-summary__go" data-step="order" data-needs-items>Order <span class="arr" aria-hidden="true">&rarr;</span></button>
             </aside>
