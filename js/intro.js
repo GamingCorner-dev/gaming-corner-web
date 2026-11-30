@@ -73,9 +73,12 @@
     el.classList.add('is-leaving');
     setTimeout(closeNow, 1500);
   }
-  enterBtn.addEventListener('click', function () { leave(true); });
-  if (skipBtn) skipBtn.addEventListener('click', function () { leave(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') leave(false); });
+  /* Revisi 124 - tombol HOME langsung membuka landing page, sama seperti tombol SHOP: tanpa efek pintu, tanpa suara, tanpa jeda
+     (efek keluar 1,5 detik di atas video latar yang membuat berat). Musik tetap dinyalakan lewat tombol Music. */
+  function leaveFast() { if (leaving) return; leaving = true; seen(); closeNow(); }
+  enterBtn.addEventListener('click', leaveFast);
+  if (skipBtn) skipBtn.addEventListener('click', leaveFast);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') leaveFast(); });
 
   setTimeout(function () { el.classList.add('is-ready'); try { enterBtn.focus({ preventScroll: true }); } catch (e) {} }, 0);
 })();
