@@ -211,20 +211,37 @@
   /* ----- halaman Currency Exchange: pilih arah, ketik jumlah PHP ----- */
   var xv = document.getElementById('v-svc-exchange'), xdir = 'xbuy';
   var xamt = xv && xv.querySelector('#xch-amt'), xadd = xv && xv.querySelector('[data-xadd]'), xcalc = xv && xv.querySelector('[data-xcalc]');
-  function xval() { var n = parseInt((xamt.value || '').replace(/\D/g, ''), 10); return (n > 0 && n <= 100000) ? n : 0; }
+  var xlab = xv && xv.querySelector('label[for="xch-amt"]');
+  /* IDR to PHP: pembeli mengetik jumlah RUPIAH, PHP yang diterima = Rupiah / 315 dibulatkan ke bawah (PHP utuh).
+     PHP to IDR: pembeli mengetik jumlah PHP. xval() selalu mengembalikan jumlah PHP (0 = belum valid). */
+  function xtyped() { return parseInt((xamt.value || '').replace(/\D/g, ''), 10) || 0; }
+  function xval() {
+    var t = xtyped(), n = xdir === 'xbuy' ? Math.floor(t / (catalog['xch-buy'] ? catalog['xch-buy'].price : 315)) : t;
+    return (n > 0 && n <= 100000) ? n : 0;
+  }
   function xrefresh() {
-    var n = xval(), c = catalog[xdir === 'xbuy' ? 'xch-buy' : 'xch-sell'];
+    var n = xval(), t = xtyped(), c = catalog[xdir === 'xbuy' ? 'xch-buy' : 'xch-sell'];
     if (xadd) xadd.disabled = !n;
     if (!xcalc || !c) return;
-    xcalc.textContent = !n ? 'Type the amount of PHP you want to exchange (1 - 100,000).'
-      : (xdir === 'xbuy' ? 'You get ' + php(n) + ' and pay ' + rp(n * c.price) + ' (Rp ' + c.price + ' per PHP 1).'
-                         : 'You send ' + php(n) + ' and receive ' + rp(n * c.price) + ' (Rp ' + c.price + ' per PHP 1).');
+    if (xdir === 'xbuy') {
+      xcalc.textContent = !n ? (t > 0 && t < c.price ? 'The minimum is ' + rp(c.price) + ' (PHP 1).' : t > 0 ? 'The maximum is PHP 100,000 (' + rp(100000 * c.price) + ').' : 'Type how much Rupiah you want to exchange (minimum ' + rp(c.price) + ').')
+        : 'You pay ' + rp(n * c.price) + ' and get ' + php(n) + ' (Rp ' + c.price + ' per PHP 1).' + (n * c.price !== t ? ' The amount is rounded down to whole PHP.' : '');
+    } else {
+      xcalc.textContent = !n ? 'Type how much PHP you want to exchange (1 - 100,000).'
+        : 'You send ' + php(n) + ' and receive ' + rp(n * c.price) + ' (Rp ' + c.price + ' per PHP 1).';
+    }
+  }
+  function xlabels() {
+    var buy = xdir === 'xbuy';
+    if (xlab) xlab.textContent = buy ? 'Amount in IDR' : 'Amount in PHP';
+    xamt.placeholder = buy ? 'e.g. 315000' : 'e.g. 100';
+    xamt.maxLength = buy ? 8 : 6;
   }
   if (xv && xamt && xadd) {
-    xamt.addEventListener('input', function () { xamt.value = xamt.value.replace(/\D/g, '').slice(0, 6); xrefresh(); });
+    xamt.addEventListener('input', function () { xamt.value = xamt.value.replace(/\D/g, '').slice(0, xdir === 'xbuy' ? 8 : 6); xrefresh(); });
     xv.addEventListener('click', function (e) {
       var d = e.target.closest ? e.target.closest('[data-xdir]') : null;
-      if (d) { xdir = d.getAttribute('data-xdir'); Array.prototype.forEach.call(xv.querySelectorAll('[data-xdir]'), function (b) { var on = b === d; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); xrefresh(); }
+      if (d) { xdir = d.getAttribute('data-xdir'); Array.prototype.forEach.call(xv.querySelectorAll('[data-xdir]'), function (b) { var on = b === d; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); xamt.value = ''; xlabels(); xrefresh(); }
     });
     xadd.addEventListener('click', function () {
       var n = xval(); if (!n) return;
@@ -233,7 +250,7 @@
       qty = {}; qty[xdir === 'xbuy' ? 'xch-buy' : 'xch-sell'] = n; save(); render();
       var bar = xv.querySelector('.rc-bar'); if (bar) bar.click();
     });
-    xrefresh();
+    xlabels(); xrefresh();
   }
 
   document.addEventListener('click', function (e) {
