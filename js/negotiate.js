@@ -20,7 +20,7 @@
   function fillItems() {
     sel.innerHTML = '';
     var c = v(cat), src = SOURCES[c] && document.querySelector(SOURCES[c]);
-    if (!c || !src) { sel.appendChild(el('option', 'Choose one', { value: '' })); sel.disabled = true; item.hidden = true; return; }
+    if (!c || !src) { sel.appendChild(el('option', 'Choose one', { value: '' })); sel.disabled = true; item.hidden = true; syncDD(); return; }
     sel.appendChild(el('option', 'Choose one', { value: '' }));
     var cats = src.querySelectorAll('.st-cat');
     if (cats.length) {
@@ -34,8 +34,67 @@
       Array.prototype.forEach.call(src.querySelectorAll('.rc-row'), function (r) { sel.appendChild(rowOpt(r)); });
     }
     sel.appendChild(el('option', 'Other (type it)', { value: '__other' }));
-    sel.disabled = false; item.hidden = true; item.value = '';
+    sel.disabled = false; item.hidden = true; item.value = ''; syncDD();
   }
+
+  /* Pilihan item sebagai daftar buatan sendiri (bukan daftar bawaan browser), supaya selalu terbuka tepat di bawah kolomnya,
+     tinggi daftar dibatasi, bisa digulir, dan bisa dicari. <select> asli tetap dipakai di belakang layar. */
+  var dd = { btn: null, val: null, panel: null, search: null, list: null };
+  function buildDD() {
+    var wrap = sel.parentNode; wrap.classList.add('neg-dd');
+    sel.classList.add('neg-dd__native'); sel.setAttribute('tabindex', '-1'); sel.setAttribute('aria-hidden', 'true');
+    dd.btn = el('button', '', { type: 'button', 'class': 'rc-input neg-dd__btn', 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-labelledby': 'neg-item-lab' });
+    dd.val = el('span', 'Choose one', { 'class': 'neg-dd__val' }); dd.btn.appendChild(dd.val);
+    dd.panel = el('div', '', { 'class': 'neg-dd__panel', hidden: '' });
+    dd.search = el('input', '', { type: 'search', 'class': 'neg-dd__search', placeholder: 'Search items...', autocomplete: 'off', 'aria-label': 'Search items' });
+    dd.list = el('ul', '', { 'class': 'neg-dd__list', role: 'listbox' });
+    dd.panel.appendChild(dd.search); dd.panel.appendChild(dd.list);
+    sel.insertAdjacentElement('afterend', dd.btn); dd.btn.insertAdjacentElement('afterend', dd.panel);
+    var lab = wrap.querySelector('label'); if (lab) { lab.id = 'neg-item-lab'; lab.addEventListener('click', function () { dd.btn.focus(); }); }
+    dd.btn.addEventListener('click', function () { if (dd.panel.hidden) openDD(); else closeDD(); });
+    dd.search.addEventListener('input', function () { renderDD(); });
+    dd.list.addEventListener('click', function (e) {
+      var li = e.target.closest ? e.target.closest('li[data-v]') : null; if (!li) return;
+      sel.value = li.getAttribute('data-v'); sel.dispatchEvent(new Event('change', { bubbles: true })); closeDD(); syncDD(); dd.btn.focus();
+    });
+    document.addEventListener('click', function (e) { if (!dd.panel.hidden && !wrap.contains(e.target)) closeDD(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !dd.panel.hidden) { closeDD(); dd.btn.focus(); } });
+  }
+  function renderDD() {
+    var q = (dd.search.value || '').toLowerCase().trim(), out = [], pendingGroup = null, other = null;
+    function addOpt(o, indent) {
+      var t = o.textContent; if (q && o.value !== '__other' && t.toLowerCase().indexOf(q) < 0) return false;
+      if (o.value === '__other') { other = o; return false; }
+      if (pendingGroup) { out.push(pendingGroup); pendingGroup = null; }
+      var li = el('li', t, { role: 'option', 'data-v': o.value, 'class': 'neg-dd__opt' + (indent ? ' is-in' : '') + (o.value === sel.value && sel.value ? ' is-sel' : '') });
+      out.push(li); return true;
+    }
+    Array.prototype.forEach.call(sel.children, function (c) {
+      if (c.tagName === 'OPTGROUP') { pendingGroup = el('li', c.label, { 'class': 'neg-dd__group', role: 'presentation' }); Array.prototype.forEach.call(c.children, function (o) { addOpt(o, true); }); pendingGroup = null; }
+      else if (c.value === '') { if (!q) out.push(el('li', c.textContent, { role: 'option', 'data-v': '', 'class': 'neg-dd__opt neg-dd__ph' })); }
+      else addOpt(c, false);
+    });
+    if (other) out.push(el('li', other.textContent, { role: 'option', 'data-v': '__other', 'class': 'neg-dd__opt' + (sel.value === '__other' ? ' is-sel' : '') }));
+    if (!out.length || (q && out.length === 1 && other)) out.splice(out.length - (other ? 1 : 0), 0, el('li', 'No items found', { 'class': 'neg-dd__none', role: 'presentation' }));
+    dd.list.innerHTML = ''; out.forEach(function (n) { dd.list.appendChild(n); });
+  }
+  function openDD() {
+    if (sel.disabled) return;
+    /* bawa kolom ini ke dekat bagian atas layar supaya daftar punya ruang luas ke bawah */
+    try { var r = dd.btn.getBoundingClientRect(); if (r.top > 140 || r.top < 60) window.scrollBy({ top: r.top - 120, left: 0, behavior: 'instant' }); } catch (e) {}
+    dd.search.value = ''; renderDD(); dd.panel.hidden = false; dd.btn.setAttribute('aria-expanded', 'true');
+    var sl = dd.list.querySelector('.is-sel'); if (sl) dd.list.scrollTop = Math.max(0, sl.offsetTop - 60);
+    dd.list.style.maxHeight = Math.max(170, Math.min(380, window.innerHeight - 330)) + 'px';   /* kolom ada di sekitar 120px dari atas; sisakan ruang untuk kotak cari dan bar bawah di HP */
+    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) { try { dd.search.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function closeDD() { dd.panel.hidden = true; dd.btn.setAttribute('aria-expanded', 'false'); }
+  function syncDD() {
+    if (!dd.btn) return;
+    var o = sel.options[sel.selectedIndex];
+    dd.val.textContent = (o && sel.value) ? (sel.value === '__other' ? 'Other (type it)' : o.textContent) : 'Choose one';
+    dd.btn.disabled = sel.disabled;
+  }
+  buildDD();
   function itemText() {
     if (sel.value === '__other') return v(item);
     if (!sel.value) return '';
