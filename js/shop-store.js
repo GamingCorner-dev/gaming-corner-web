@@ -120,6 +120,63 @@
   root.addEventListener('load', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('st-img') && t.parentNode) { t.parentNode.classList.add('has-img'); if (window.gcCartRescan) window.gcCartRescan(); } }, true);
   root.addEventListener('error', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('st-img') && t.parentNode) t.parentNode.removeChild(t); }, true);
 
+  /* Revisi 125 - klik foto item: pop-up foto utuh (tidak terpotong, tanpa zoom) + nama, harga, tombol Add.
+     Foto yang lebih besar baru dimuat saat diklik (versi kecil tampil dulu), jadi halaman tetap ringan. */
+  var lb = null, lbRow = null;
+  function bigUrl(u) { return String(u).replace(/([?&]sz=)w\d+/, '$1w1000'); }
+  function rowById(id) { return root.querySelector('.st-row[data-id="' + id + '"]'); }
+  function lbSync() {
+    var row = lbRow && rowById(lbRow); if (!row) return;
+    var q = parseInt((row.querySelector('.rc-step__qty') || {}).textContent, 10) || 0, plus = row.querySelector('[data-act="plus"]');
+    lb.qty.textContent = q; lb.stepper.classList.toggle('has-q', q > 0);
+    lb.plus.disabled = !plus || plus.disabled; lb.add.disabled = !plus || plus.disabled;
+  }
+  function lbClose() {
+    if (!lb || lb.el.hidden) return;
+    lb.el.hidden = true; document.documentElement.classList.remove('lb-open'); lb.img.removeAttribute('src'); lbRow = null;
+  }
+  function lbBuild() {
+    var el = document.createElement('div'); el.className = 'st-lb'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Item photo');
+    el.innerHTML = '<div class="st-lb__bg" data-lb-close></div><div class="st-lb__box">' +
+      '<button type="button" class="st-lb__x" data-lb-close aria-label="Close photo">&times;</button>' +
+      '<div class="st-lb__stage"><img class="st-lb__img" alt="" draggable="false"></div>' +
+      '<div class="st-lb__bar"><div class="st-lb__info"><b class="st-lb__name"></b><span class="st-lb__price"></span></div>' +
+      '<div class="st-lb__stepper"><button type="button" class="st-lb__add">+ Add</button><span class="st-lb__ctl"><button type="button" class="st-lb__minus" aria-label="Decrease">&minus;</button><output class="st-lb__qty">0</output><button type="button" class="st-lb__plus" aria-label="Increase">+</button></span></div></div></div>';
+    document.body.appendChild(el);
+    lb = { el: el, stage: el.querySelector('.st-lb__stage'), img: el.querySelector('.st-lb__img'), name: el.querySelector('.st-lb__name'), price: el.querySelector('.st-lb__price'),
+           stepper: el.querySelector('.st-lb__stepper'), add: el.querySelector('.st-lb__add'), plus: el.querySelector('.st-lb__plus'), minus: el.querySelector('.st-lb__minus'), qty: el.querySelector('.st-lb__qty') };
+    el.addEventListener('click', function (e) {
+      var t = e.target; if (!t.closest) return;
+      if (t.closest('[data-lb-close]') || t === lb.stage) { lbClose(); return; }
+      var row = lbRow && rowById(lbRow); if (!row) return;
+      var act = t.closest('.st-lb__add, .st-lb__plus') ? 'plus' : (t.closest('.st-lb__minus') ? 'minus' : '');
+      if (act) { var b = row.querySelector('[data-act="' + act + '"]'); if (b && !b.disabled) b.click(); setTimeout(lbSync, 30); }
+    });
+    document.addEventListener('keydown', function (e) { if (lb && !lb.el.hidden && e.key === 'Escape') lbClose(); });
+  }
+  function lbOpen(row) {
+    if (!lb) lbBuild();
+    var small = row.getAttribute('data-img'); if (!small) return;
+    lbRow = row.getAttribute('data-id');
+    lb.name.textContent = row.getAttribute('data-name') || '';
+    var rp = parseInt(row.getAttribute('data-price'), 10) || 0, ph = parseInt(row.getAttribute('data-php'), 10) || 0;
+    lb.price.textContent = 'Rp ' + rp.toLocaleString('id-ID') + (ph ? '  ·  PHP ' + ph.toLocaleString('en-US') : '');
+    lb.img.src = small; lb.stage.classList.remove('is-loading');
+    var big = bigUrl(small);
+    if (big !== small) {
+      lb.stage.classList.add('is-loading'); var im = new Image(), id = lbRow;
+      im.onload = function () { if (lbRow === id) { lb.img.src = big; lb.stage.classList.remove('is-loading'); } };
+      im.onerror = function () { lb.stage.classList.remove('is-loading'); };
+      im.src = big;
+    }
+    lb.el.hidden = false; document.documentElement.classList.add('lb-open'); lbSync();
+    try { lb.el.querySelector('.st-lb__x').focus({ preventScroll: true }); } catch (e) {}
+  }
+  root.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('.st-art.has-img') : null; if (!a) return;
+    var row = a.closest('.st-row'); if (row) lbOpen(row);
+  });
+
   build(fromBackup());                                  // langsung tampil
 
   if (window.fetch && SHEET_URL) {                      // lalu perbarui dari Google Sheet
