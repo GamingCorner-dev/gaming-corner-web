@@ -9,7 +9,7 @@
       offer = root.querySelector('[data-neg-offer]'), ign = root.querySelector('[data-neg-ign]'),
       note = root.querySelector('[data-neg-note]'), send = root.querySelector('[data-neg-send]'),
       sel = root.querySelector('[data-neg-sel]');
-  var SOURCES = { 'Sell Items': '#st-root', 'Sell RC': '#v-svc-rc', 'Push VIP Service': '#v-svc-vip', 'Direct Top Up Service': '#v-svc-topup' };
+  var SOURCES = { 'Sell Items': '#st-root' };   /* hanya Sell Items yang bisa dinegosiasi */
   function money(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
   function el(tag, text, attrs) { var e = document.createElement(tag); if (text) e.textContent = text; Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
   function rowOpt(r) {
@@ -20,7 +20,7 @@
   function fillItems() {
     sel.innerHTML = '';
     var c = v(cat), src = SOURCES[c] && document.querySelector(SOURCES[c]);
-    if (!c || !src) { sel.appendChild(el('option', 'Choose a category first', { value: '' })); sel.disabled = true; item.hidden = true; return; }
+    if (!c || !src) { sel.appendChild(el('option', 'Choose one', { value: '' })); sel.disabled = true; item.hidden = true; return; }
     sel.appendChild(el('option', 'Choose one', { value: '' }));
     var cats = src.querySelectorAll('.st-cat');
     if (cats.length) {
@@ -50,7 +50,7 @@
     send.setAttribute('aria-disabled', ok ? 'false' : 'true');
     if (!ok) { send.setAttribute('href', '#'); return; }
     var msg = 'Hello Revinz Store, I would like to negotiate a price.\n\nCategory: ' + v(cat) +
-      '\nItem / package: ' + itemText() + '\nMy offer: ' + v(offer) + '\nTouch 4games IGN: ' + v(ign) +
+      '\nItem: ' + itemText() + '\nMy offer: ' + v(offer) + '\nTouch 4games IGN: ' + v(ign) +
       (v(note) ? '\nNote: ' + v(note) : '') + '\n\nPlease let me know if this works. Thank you!';
     send.setAttribute('href', 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg));
   }
@@ -59,5 +59,7 @@
   [cat, item, offer, ign, note].forEach(function (el) { el.addEventListener('input', update); el.addEventListener('change', update); });
   send.addEventListener('click', function (e) { if (send.classList.contains('is-disabled')) e.preventDefault(); });
   root.querySelector('[data-neg]').addEventListener('submit', function (e) { e.preventDefault(); });
+  /* daftar item diisi ulang setiap kali halaman Price Negotiation dibuka, supaya selalu sama dengan daftar toko terbaru */
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-go="v-negotiate"]')) { setTimeout(function () { fillItems(); update(); }, 0); } });
   fillItems(); update();
 })();
