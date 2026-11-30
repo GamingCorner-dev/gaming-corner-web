@@ -5,7 +5,8 @@
 (function () {
   'use strict';
   var SRC = 'assets/audio/gaming-aura.mp3';
-  var VOLUME = 0.4;
+  var VOLUME = 0.63;   // posisi geser (0-1); suara sebenarnya = VOLUME x VOLUME, supaya geseran kecil benar-benar pelan (telinga kita tidak mendengar volume secara lurus)
+  function gain() { return VOLUME * VOLUME; }
   try { var sv = parseFloat(localStorage.getItem('gcMusicVol')); if (sv >= 0 && sv <= 1) VOLUME = sv; } catch (e) {}
   var FADE_MS = 450;
 
@@ -58,7 +59,7 @@
     VOLUME = range.value / 100;
     paintVol();
     clearInterval(fadeTimer);
-    if (wanted && !audio.paused) audio.volume = VOLUME;
+    if (wanted && !audio.paused) audio.volume = gain();
     try { localStorage.setItem('gcMusicVol', String(VOLUME)); } catch (e) {}
   });
 
@@ -86,8 +87,8 @@
   function start() {
     var p = audio.play();
     if (p && p.then) {
-      p.then(function () { fadeTo(VOLUME); }).catch(function () { wanted = false; render(); });
-    } else { fadeTo(VOLUME); }
+      p.then(function () { fadeTo(gain()); }).catch(function () { wanted = false; render(); });
+    } else { fadeTo(gain()); }
   }
   function stop() {
     fadeTo(0, function () { audio.pause(); });
