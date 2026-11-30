@@ -41,8 +41,11 @@
 
   function rp(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
   function php(n) { return 'PHP ' + n.toLocaleString('en-US'); }
+  /* IDR to PHP: jumlah di keranjang = RUPIAH yang dibayar; PHP yang diterima = Rupiah / 315, dibulatkan ke bawah ke 2 desimal (centavo) */
+  function xphp(idr) { var r = (catalog['xch-idr'] && catalog['xch-idr'].price) || 315; return Math.floor(idr * 100 / r) / 100; }
+  function phpd(n) { return 'PHP ' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function ids() { return Object.keys(qty).filter(function (k) { return qty[k] > 0; }); }
-  function totals() { var c = 0, t = 0, p = 0, ok = true; ids().forEach(function (k) { c += qty[k]; t += qty[k] * catalog[k].price; p += qty[k] * catalog[k].php; if (!(catalog[k].php > 0)) ok = false; }); return { count: c, total: t, php: p, phpOk: ok }; }
+  function totals() { var c = 0, t = 0, p = 0, ok = true; ids().forEach(function (k) { var xk0 = catalog[k].kind; c += xk0 ? 1 : qty[k]; t += xk0 === 'xbuy' ? qty[k] : qty[k] * catalog[k].price; p += qty[k] * catalog[k].php; if (!(catalog[k].php > 0)) ok = false; }); return { count: c, total: t, php: p, phpOk: ok }; }
   /* Currency Exchange: kind 'xbuy' (bayar Rupiah, terima PHP) atau 'xsell' (kirim PHP, terima Rupiah). Jumlah = PHP. */
   /* Sell Account Service: data login akun. Hanya di memori halaman ini, tidak disimpan di browser. */
   var acc = { pass: '', has: '', email: '', epass: '', phone: '' };
@@ -60,7 +63,7 @@
   }
   function lineHtml(id, ro) {
     var c = catalog[id], q = qty[id];
-    if (c.kind) return '<li class="rc-row" data-id="' + id + '"><span class="rc-thumb" style="--h:38" aria-hidden="true"><b>FX</b></span><span class="rc-row__name">' + c.name + ' (PHP ' + q.toLocaleString('en-US') + ')<small class="rc-line__warn">' + (c.kind === 'xbuy' ? 'Rp ' + c.price + ' per PHP 1 (you pay)' : 'Rp ' + c.price + ' per PHP 1 (you receive)') + '</small></span><span class="rc-row__price">' + rp(c.price * q) + '<small class="rc-line__php">' + (c.kind === 'xbuy' ? 'you pay' : 'you receive') + '</small></span><span class="rc-line__ctl">' + (ro ? '' : '<button type="button" class="rc-remove" data-remove aria-label="Remove ' + c.name + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 12.5h9l1-12.5"/><path d="M10 11v5M14 11v5"/></svg></button>') + '</span></li>';
+    if (c.kind) return '<li class="rc-row" data-id="' + id + '"><span class="rc-thumb" style="--h:38" aria-hidden="true"><b>FX</b></span><span class="rc-row__name">' + c.name + ' (' + (c.kind === 'xbuy' ? phpd(xphp(q)) : 'PHP ' + q.toLocaleString('en-US')) + ')<small class="rc-line__warn">' + (c.kind === 'xbuy' ? 'Rp ' + c.price + ' per PHP 1 (you pay)' : 'Rp ' + c.price + ' per PHP 1 (you receive)') + '</small></span><span class="rc-row__price">' + rp(c.kind === 'xbuy' ? q : c.price * q) + '<small class="rc-line__php">' + (c.kind === 'xbuy' ? 'you pay' : 'you receive') + '</small></span><span class="rc-line__ctl">' + (ro ? '' : '<button type="button" class="rc-remove" data-remove aria-label="Remove ' + c.name + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 12.5h9l1-12.5"/><path d="M10 11v5M14 11v5"/></svg></button>') + '</span></li>';
     var pl = c.php ? '<small class="rc-line__php">PHP ' + (c.php * q).toLocaleString('en-US') + '</small>' : '';
     var ctl = ro ? '<span class="rc-ro-qty">x' + q + '</span>' :
       stepper(id, false) + '<button type="button" class="rc-remove" data-remove aria-label="Remove ' + c.name + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 12.5h9l1-12.5"/><path d="M10 11v5M14 11v5"/></svg></button>';
@@ -79,7 +82,7 @@
     if (xm) {
       var xt = totals(), xk = xid(), amt = qty[xk] || 0;
       var xmsg = xm === 'xbuy'
-        ? 'Hello Revinz Store, I have made my payment.\n\nCurrency Exchange: IDR to PHP\nAmount: ' + php(amt) + '\nI paid: ' + rp(xt.total) + ' (QRIS)\nPlease send the PHP to: ' + xacct + '\n\nI will send my proof of payment in this chat.'
+        ? 'Hello Revinz Store, I have made my payment.\n\nCurrency Exchange: IDR to PHP\nI paid: ' + rp(xt.total) + ' (QRIS)\nI will receive: ' + phpd(xphp(amt)) + '\nPlease send the PHP to: ' + xacct + '\n\nI will send my proof of payment in this chat.'
         : 'Hello Revinz Store, I have made my payment.\n\nCurrency Exchange: PHP to IDR\nI sent: ' + php(amt) + ' (InstaPay)\nI will receive: ' + rp(xt.total) + '\nPlease send the Rupiah to: ' + xacct + '\n\nI will send my proof of payment in this chat.';
       return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(xmsg);
     }
@@ -139,9 +142,10 @@
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-xinfo]'), function (e) {
       e.hidden = !xm;
       if (xm) e.innerHTML = xm === 'xbuy'
-        ? '<div class="rc-summary__row"><span>You pay</span><b>' + rp(t.total) + '</b></div><div class="rc-summary__row"><span>You receive</span><b>' + php(xa) + '</b></div>'
+        ? '<div class="rc-summary__row"><span>You pay</span><b>' + rp(t.total) + '</b></div><div class="rc-summary__row"><span>You receive</span><b>' + phpd(xphp(xa)) + '</b></div>'
         : '<div class="rc-summary__row"><span>You send</span><b>' + php(xa) + '</b></div><div class="rc-summary__row"><span>You receive</span><b>' + rp(t.total) + '</b></div>';
     });
+    Array.prototype.forEach.call(cartModal.querySelectorAll('[data-nox]'), function (e) { e.style.display = xm ? 'none' : ''; });
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-ignfield]'), function (e) { e.hidden = !!xm; });
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-xfield]'), function (e) { e.hidden = !xm; });
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-xlabel]'), function (e) { e.textContent = xm === 'xbuy' ? 'Where should we send your PHP? (e-wallet or bank name + account number)' : 'Where should we send your Rupiah? (bank or e-wallet name + account number)'; });
@@ -215,17 +219,19 @@
   /* IDR to PHP: pembeli mengetik jumlah RUPIAH, PHP yang diterima = Rupiah / 315 dibulatkan ke bawah (PHP utuh).
      PHP to IDR: pembeli mengetik jumlah PHP. xval() selalu mengembalikan jumlah PHP (0 = belum valid). */
   function xtyped() { return parseInt((xamt.value || '').replace(/\D/g, ''), 10) || 0; }
+  /* xval(): jumlah yang disimpan di keranjang. IDR to PHP = Rupiah yang diketik (min. Rp 315 = PHP 1, maks. PHP 100.000). PHP to IDR = jumlah PHP. */
   function xval() {
-    var t = xtyped(), n = xdir === 'xbuy' ? Math.floor(t / (catalog['xch-buy'] ? catalog['xch-buy'].price : 315)) : t;
-    return (n > 0 && n <= 100000) ? n : 0;
+    var t = xtyped(), rate = (catalog['xch-idr'] && catalog['xch-idr'].price) || 315;
+    if (xdir === 'xbuy') return (t >= rate && t <= 100000 * rate) ? t : 0;
+    return (t > 0 && t <= 100000) ? t : 0;
   }
   function xrefresh() {
-    var n = xval(), t = xtyped(), c = catalog[xdir === 'xbuy' ? 'xch-buy' : 'xch-sell'];
+    var n = xval(), t = xtyped(), c = catalog[xdir === 'xbuy' ? 'xch-idr' : 'xch-sell'];
     if (xadd) xadd.disabled = !n;
     if (!xcalc || !c) return;
     if (xdir === 'xbuy') {
-      xcalc.textContent = !n ? (t > 0 && t < c.price ? 'The minimum is ' + rp(c.price) + ' (PHP 1).' : t > 0 ? 'The maximum is PHP 100,000 (' + rp(100000 * c.price) + ').' : 'Type how much Rupiah you want to exchange (minimum ' + rp(c.price) + ').')
-        : 'You pay ' + rp(n * c.price) + ' and get ' + php(n) + ' (Rp ' + c.price + ' per PHP 1).' + (n * c.price !== t ? ' The amount is rounded down to whole PHP.' : '');
+      xcalc.textContent = !n ? (t > 0 && t < c.price ? 'The minimum is ' + rp(c.price) + ' (PHP 1).' : t > 0 ? 'The maximum is ' + rp(100000 * c.price) + ' (PHP 100,000).' : 'Type how much Rupiah you want to exchange (minimum ' + rp(c.price) + ').')
+        : 'You pay ' + rp(n) + ' and get ' + phpd(xphp(n)) + ' (Rp ' + c.price + ' per PHP 1).';
     } else {
       xcalc.textContent = !n ? 'Type how much PHP you want to exchange (1 - 100,000).'
         : 'You send ' + php(n) + ' and receive ' + rp(n * c.price) + ' (Rp ' + c.price + ' per PHP 1).';
@@ -247,7 +253,7 @@
       var n = xval(); if (!n) return;
       var others = ids().filter(function (k) { return !catalog[k].kind; });
       if (others.length && !window.confirm('Your cart has other items. Starting an exchange will replace them. Continue?')) return;
-      qty = {}; qty[xdir === 'xbuy' ? 'xch-buy' : 'xch-sell'] = n; save(); render();
+      qty = {}; qty[xdir === 'xbuy' ? 'xch-idr' : 'xch-sell'] = n; save(); render();
       var bar = xv.querySelector('.rc-bar'); if (bar) bar.click();
     });
     xlabels(); xrefresh();
