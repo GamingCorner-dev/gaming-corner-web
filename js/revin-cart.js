@@ -49,8 +49,11 @@
   /* Currency Exchange: kind 'xbuy' (bayar Rupiah, terima PHP) atau 'xsell' (kirim PHP, terima Rupiah). Jumlah = PHP. */
   /* Sell Account Service: data login akun. Hanya di memori halaman ini, tidak disimpan di browser. */
   var acc = { pass: '', has: '', email: '', epass: '', phone: '' };
-  function hasAcct() { return ids().some(function (k) { return catalog[k].need === 'account'; }); }
-  function accOk() { return acc.pass.length > 0 && (acc.has === 'no' || (acc.has === 'yes' && acc.email.indexOf('@') > 0 && acc.epass.length > 0 && acc.phone.replace(/\D/g, '').length >= 8)); }
+  function hasAcct() { return ids().some(function (k) { return catalog[k].need === 'account' || catalog[k].need === 'email'; }); }
+  /* Revisi 148 - Email Change: tidak ada pilihan aktif/tidak aktif, email + password email + nomor HP selalu wajib diisi */
+  function forceMail() { return ids().some(function (k) { return catalog[k].need === 'email'; }); }
+  function mailOk() { return acc.email.indexOf('@') > 0 && acc.epass.length > 0 && acc.phone.replace(/\D/g, '').length >= 8; }
+  function accOk() { return acc.pass.length > 0 && (forceMail() ? mailOk() : (acc.has === 'no' || (acc.has === 'yes' && mailOk()))); }
   function orderOk() { var xm0 = xmode(); if (xm0) return xacct.length >= 4; return ign.length > 0 && (!hasAcct() || accOk()); }
   var xacct = '';   /* tujuan transfer: hanya di memori, tidak disimpan di browser */
   function xmode() { var m = ''; ids().forEach(function (k) { if (catalog[k].kind) m = catalog[k].kind; }); return m; }
@@ -74,6 +77,7 @@
 
   function accLines() {
     if (!hasAcct()) return '';
+    if (forceMail()) return '\nPassword IGN: ' + acc.pass + '\nEmail address: ' + acc.email + '\nEmail password: ' + acc.epass + '\nPhone number linked to the email: ' + acc.phone;
     return '\nPassword IGN: ' + acc.pass + '\nActive email: ' + (acc.has === 'yes' ? 'Yes' : 'No') +
       (acc.has === 'yes' ? '\nActive email address: ' + acc.email + '\nActive email password: ' + acc.epass + '\nPhone number linked to the email: ' + acc.phone : '');
   }
@@ -159,7 +163,10 @@
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-paylead]'), function (e) { e.textContent = xm === 'xbuy' ? 'Pay with Rupiah (QRIS).' : xm === 'xsell' ? 'Pay with PHP (InstaPay).' : 'Choose how you want to pay.'; });
     var needAcc = hasAcct() && !xm;
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-accfields]'), function (e) { e.hidden = !needAcc; });
-    Array.prototype.forEach.call(cartModal.querySelectorAll('[data-accmail]'), function (e) { e.hidden = acc.has !== 'yes'; });
+    var fm = forceMail();
+    Array.prototype.forEach.call(cartModal.querySelectorAll('[data-accq]'), function (e) { e.hidden = fm; });
+    Array.prototype.forEach.call(cartModal.querySelectorAll('[data-accmail]'), function (e) { e.hidden = !(fm || acc.has === 'yes'); });
+    [['rc-accemail', 'Email Address'], ['rc-accepass', 'Email Password'], ['rc-accphone', 'Phone Number linked to that email']].forEach(function (d) { var lb = cartModal.querySelector('label[for="' + d[0] + '"]'); if (!lb) return; if (!lb.hasAttribute('data-def')) lb.setAttribute('data-def', lb.textContent); lb.textContent = fm ? d[1] : lb.getAttribute('data-def'); });
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-accyn]'), function (b) { var on = b.getAttribute('data-accyn') === acc.has; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     var xin = cartModal.querySelector('#rc-xacct'); if (xin && xin.value !== xacct) xin.value = xacct;
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-ign-show]'), function (e) { e.textContent = ign; });
