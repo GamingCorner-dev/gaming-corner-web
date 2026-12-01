@@ -145,7 +145,7 @@
           <li><button type="button" class="rs-opt" data-go="v-svc-account"><span class="rs-opt__body"><span class="rs-opt__t">Sell Account</span><span class="rs-opt__d">Service fee: Rp 35.000</span></span><span class="rs-opt__go">Open <i aria-hidden="true">&rarr;</i></span></button></li>
           <li><button type="button" class="rs-opt" data-go="v-svc-buy"><span class="rs-opt__body"><span class="rs-opt__t">Buy Account</span><span class="rs-opt__d">Service fee: Rp 25.000</span></span><span class="rs-opt__go">Open <i aria-hidden="true">&rarr;</i></span></button></li>
           <li><button type="button" class="rs-opt" data-go="v-svc-exchange"><span class="rs-opt__body"><span class="rs-opt__t">Money Exchange</span><span class="rs-opt__d">Converting rates<br>IDR to PHP = 315<br>PHP to IDR = 270</span></span><span class="rs-opt__go">Open <i aria-hidden="true">&rarr;</i></span></button></li>
-          <li><button type="button" class="rs-opt rs-opt--hl is-soon" disabled aria-disabled="true"><span class="rs-opt__body"><span class="rs-opt__t">Touch 4Games <span class="rs-opt__hl">EMAIL CHANGE</span></span><span class="rs-opt__d">Details coming soon</span></span><span class="rs-opt__tag">Coming soon</span></button></li>
+          <li><button type="button" class="rs-opt rs-opt--hl" data-go="v-svc-email"><span class="rs-opt__body"><span class="rs-opt__t">Touch 4Games <span class="rs-opt__hl">EMAIL CHANGE</span></span><span class="rs-opt__d">Active email: Rp 250.000<br>Non-active email: Rp 300.000</span></span><span class="rs-opt__go">Open <i aria-hidden="true">&rarr;</i></span></button></li>
           <li><button type="button" class="rs-opt" data-go="v-negotiate"><span class="rs-opt__body"><span class="rs-opt__t">Price Negotiation</span><span class="rs-opt__d">Want a better price on an item? Send your offer to Revinz Store</span></span><span class="rs-opt__go">Open <i aria-hidden="true">&rarr;</i></span></button></li>
         </ul>
         <div class="info__cta">
@@ -247,6 +247,36 @@
             </ul>
           </article>
         </div>
+        <button type="button" class="rc-bar" data-cart-open data-modal="revin-cart" aria-label="View cart"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.6 12.2a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L21 8H6.2"/></svg><b class="rc-badge" hidden>0</b><span class="rc-bar__total" hidden>Rp 0</span></button>
+        <div class="info__cta">
+          <button type="button" class="signup__btn signup__btn--ghost sv-back" data-go="v-revin-menu" aria-label="Back">&larr; Back</button>
+        </div>
+      </section>
+      <section class="sv" id="v-svc-email" hidden>
+        <p class="eyebrow eyebrow--sm">Revinz Store</p>
+        <h2 class="h2 shop-view__title">Touch 4Games Email Change</h2>
+        <div class="svc-info">
+          <p class="info__lead">Email change service for your Touch 4games account. The price depends on whether your current email is still active.</p>
+          <ul class="svc-info__list">
+            <li>Active email: <strong>Rp 250.000</strong></li>
+            <li>Non-active email: <strong>Rp 300.000</strong></li>
+          </ul>
+        </div>
+        <p class="st-note">Tap + to add to your cart, then open the cart (top right) to order and pay. Prices may change, so the admin will double-check when you chat on WhatsApp after paying.</p>
+        <ul class="rc-list svc-list">
+          <li class="rc-row svc-row" data-id="email-active" data-need="account" data-name="Email Change (Active email)" data-price="250000" data-php="834" data-max="99">
+            <span class="st-art svc-art" style="--h:38" aria-hidden="true"><b>FEE</b></span>
+            <span class="rc-row__name">Email Change (Active email)<small class="svc-sub">Your current email is still active</small></span>
+            <span class="rc-row__price"></span>
+            <div class="rc-step"><button type="button" class="rc-step__btn" data-act="minus" aria-label="Decrease Email Change (Active email)">&minus;</button><output class="rc-step__qty">0</output><button type="button" class="rc-step__btn" data-act="plus" aria-label="Increase Email Change (Active email)">+</button></div>
+          </li>
+          <li class="rc-row svc-row" data-id="email-inactive" data-need="account" data-name="Email Change (Non-active email)" data-price="300000" data-php="1000" data-max="99">
+            <span class="st-art svc-art" style="--h:20" aria-hidden="true"><b>FEE</b></span>
+            <span class="rc-row__name">Email Change (Non-active email)<small class="svc-sub">Your current email is not active</small></span>
+            <span class="rc-row__price"></span>
+            <div class="rc-step"><button type="button" class="rc-step__btn" data-act="minus" aria-label="Decrease Email Change (Non-active email)">&minus;</button><output class="rc-step__qty">0</output><button type="button" class="rc-step__btn" data-act="plus" aria-label="Increase Email Change (Non-active email)">+</button></div>
+          </li>
+        </ul>
         <button type="button" class="rc-bar" data-cart-open data-modal="revin-cart" aria-label="View cart"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.6 12.2a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L21 8H6.2"/></svg><b class="rc-badge" hidden>0</b><span class="rc-bar__total" hidden>Rp 0</span></button>
         <div class="info__cta">
           <button type="button" class="signup__btn signup__btn--ghost sv-back" data-go="v-revin-menu" aria-label="Back">&larr; Back</button>
