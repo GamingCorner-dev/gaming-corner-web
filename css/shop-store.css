@@ -483,3 +483,11 @@ html.lb-open { overflow: hidden; }
 .svc-steps li { counter-increment: st; position: relative; padding-left: 36px; line-height: 1.5; }
 .svc-steps li::before { content: counter(st); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: #F0C55E; color: #1a1206; font-weight: 800; font-size: 13px; line-height: 24px; text-align: center; }
 .svc-steps b { color: #F0C55E; font-weight: 700; }
+
+/* Revisi 140 - tombol "Coming soon" tidak bereaksi saat disentuh; EMAIL CHANGE dibuat menonjol */
+button.rs-opt.is-soon:hover, button.rs-opt.is-soon:active { transform: none; box-shadow: none; }
+button.rs-opt.is-soon { opacity: .8; }
+button.rs-opt.rs-opt--hl.is-soon { opacity: 1; border-color: rgba(240,197,94,.75); background: rgba(240,197,94,.07); box-shadow: 0 0 22px rgba(240,197,94,.22); }
+.rs-opt__hl { display: inline-block; white-space: nowrap; margin: 2px 0 0 0; padding: 2px 10px; border-radius: 8px; background: #F0C55E; color: #1a1206; font-weight: 800; letter-spacing: .04em; animation: rs-hl 2.2s ease-in-out infinite; }
+@keyframes rs-hl { 0%,100% { box-shadow: 0 0 0 rgba(240,197,94,0); } 50% { box-shadow: 0 0 16px rgba(240,197,94,.75); } }
+@media (prefers-reduced-motion: reduce) { .rs-opt__hl { animation: none; } }
