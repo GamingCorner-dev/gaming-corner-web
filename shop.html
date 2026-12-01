@@ -143,7 +143,7 @@
           <li><button type="button" class="rs-opt" data-go="v-svc-vip"><span class="rs-opt__body"><span class="rs-opt__t">Push VIP</span><span class="rs-opt__d">Much cheaper than direct top up</span></span><span class="rs-opt__go">Open <i aria-hidden="true">&rarr;</i></span></button></li>
           <li><button type="button" class="rs-opt" data-go="v-svc-topup"><span class="rs-opt__body"><span class="rs-opt__t">Direct Top Up</span><span class="rs-opt__d">2,000 RC = Rp 40.000<br>10,000 RC = Rp 195.000</span></span><span class="rs-opt__go">Open <i aria-hidden="true">&rarr;</i></span></button></li>
           <li><button type="button" class="rs-opt" data-go="v-svc-account"><span class="rs-opt__body"><span class="rs-opt__t">Sell Account</span><span class="rs-opt__d">Service fee: Rp 35.000</span></span><span class="rs-opt__go">Open <i aria-hidden="true">&rarr;</i></span></button></li>
-          <li><button type="button" class="rs-opt is-soon" disabled aria-disabled="true"><span class="rs-opt__body"><span class="rs-opt__t">Buy Account</span><span class="rs-opt__d">Details coming soon</span></span><span class="rs-opt__tag">Coming soon</span></button></li>
+          <li><button type="button" class="rs-opt" data-go="v-svc-buy"><span class="rs-opt__body"><span class="rs-opt__t">Buy Account</span><span class="rs-opt__d">Service fee: Rp 25.000</span></span><span class="rs-opt__go">Open <i aria-hidden="true">&rarr;</i></span></button></li>
           <li><button type="button" class="rs-opt" data-go="v-svc-exchange"><span class="rs-opt__body"><span class="rs-opt__t">Money Exchange</span><span class="rs-opt__d">Converting rates<br>IDR to PHP = 315<br>PHP to IDR = 270</span></span><span class="rs-opt__go">Open <i aria-hidden="true">&rarr;</i></span></button></li>
           <li><button type="button" class="rs-opt rs-opt--hl is-soon" disabled aria-disabled="true"><span class="rs-opt__body"><span class="rs-opt__t">Touch 4Games <span class="rs-opt__hl">EMAIL CHANGE</span></span><span class="rs-opt__d">Details coming soon</span></span><span class="rs-opt__tag">Coming soon</span></button></li>
           <li><button type="button" class="rs-opt" data-go="v-negotiate"><span class="rs-opt__body"><span class="rs-opt__t">Price Negotiation</span><span class="rs-opt__d">Want a better price on an item? Send your offer to Revinz Store</span></span><span class="rs-opt__go">Open <i aria-hidden="true">&rarr;</i></span></button></li>
@@ -247,6 +247,29 @@
             </ul>
           </article>
         </div>
+        <button type="button" class="rc-bar" data-cart-open data-modal="revin-cart" aria-label="View cart"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.6 12.2a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L21 8H6.2"/></svg><b class="rc-badge" hidden>0</b><span class="rc-bar__total" hidden>Rp 0</span></button>
+        <div class="info__cta">
+          <button type="button" class="signup__btn signup__btn--ghost sv-back" data-go="v-revin-menu" aria-label="Back">&larr; Back</button>
+        </div>
+      </section>
+      <section class="sv" id="v-svc-buy" hidden>
+        <p class="eyebrow eyebrow--sm">Revinz Store</p>
+        <h2 class="h2 shop-view__title">Buy Account</h2>
+        <div class="svc-info">
+          <p class="info__lead">If you want to buy a Touch 4games account but you are afraid of being scammed or getting a HB (hackback), you can contact Revinz Store and use our service.</p>
+          <h3 class="svc-info__h">Service fee</h3>
+          <p class="info__lead">You only need to pay a service fee of <strong>Rp 25.000 IDR / 75 PHP</strong>.</p>
+          <p class="svc-info__note"><b>Note:</b> We only help to keep the transaction safe: the buyer RECEIVES the item or account they want, and the seller RECEIVES their payment.</p>
+        </div>
+        <p class="st-note">Tap + to add to your cart, then open the cart (top right) to order and pay. Prices may change, so the admin will double-check when you chat on WhatsApp after paying.</p>
+        <ul class="rc-list svc-list">
+          <li class="rc-row svc-row" data-id="svc-buy" data-name="Buy Account Service" data-price="25000" data-php="75" data-max="99">
+            <span class="st-art svc-art" style="--h:60" aria-hidden="true"><b>FEE</b></span>
+            <span class="rc-row__name">Buy Account Service<small class="svc-sub">Service fee per purchase</small></span>
+            <span class="rc-row__price"></span>
+            <div class="rc-step"><button type="button" class="rc-step__btn" data-act="minus" aria-label="Decrease Buy Account Service">&minus;</button><output class="rc-step__qty">0</output><button type="button" class="rc-step__btn" data-act="plus" aria-label="Increase Buy Account Service">+</button></div>
+          </li>
+        </ul>
         <button type="button" class="rc-bar" data-cart-open data-modal="revin-cart" aria-label="View cart"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.6 12.2a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L21 8H6.2"/></svg><b class="rc-badge" hidden>0</b><span class="rc-bar__total" hidden>Rp 0</span></button>
         <div class="info__cta">
           <button type="button" class="signup__btn signup__btn--ghost sv-back" data-go="v-revin-menu" aria-label="Back">&larr; Back</button>
