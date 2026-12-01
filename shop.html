@@ -322,21 +322,6 @@
               <li>Many views (100+ within 15 minutes)</li>
             </ul>
             </div>
-            <div class="svc-col svc-how">
-              <h3 class="svc-info__h">How to order</h3>
-              <ol class="svc-steps">
-                <li>Click the <b>+ Add</b> button.</li>
-                <li>Click the <b>cart</b> icon (top right).</li>
-                <li>Click the <b>Order</b> button.</li>
-                <li>Type your Touch 4games IGN username and its password.</li>
-                <li>If your email is not active, click <b>No</b>.</li>
-                <li>If your email is active, click <b>Yes, active</b>. Then write your email, your email password, and the phone number connected to that email.</li>
-                <li>Finally, click <b>Pay</b>, then pay using the QR we provide.</li>
-                <li>Then click <b>Chat with Revinz Store on WhatsApp</b>.</li>
-                <li>Wait until Revinz replies to your message.</li>
-                <li>Your order is now ready to be processed. Done!</li>
-              </ol>
-            </div>
           </div>
           <p class="info__lead">For all the benefits we offer, you only pay a service fee of <strong>Rp 35.000 IDR / 120 PHP</strong>.</p>
           <p class="svc-info__note"><b>Note:</b> We only help sell your account and increase the chance that it sells, so we cannot determine whether it sells fast or slow.</p>
@@ -501,13 +486,6 @@
               <label for="rc-accsrv">Server Touch 4Games</label>
               <input id="rc-accsrv" class="rc-input" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your Touch 4games server">
             </div>
-            <div class="rc-field" data-accq>
-              <span class="rc-acc__q" id="rc-accq">Do you have an active email on this account?</span>
-              <div class="rc-yn" role="group" aria-labelledby="rc-accq">
-                <button type="button" class="rc-yn__btn" data-accyn="yes" aria-pressed="false">Yes, active</button>
-                <button type="button" class="rc-yn__btn" data-accyn="no" aria-pressed="false">No</button>
-              </div>
-            </div>
             <div data-accmail hidden>
               <div class="rc-field">
                 <label for="rc-accemail">Active Email</label>
@@ -538,6 +516,11 @@
               </div>
             </div>
             <label class="rc-acc__show"><input type="checkbox" id="rc-accshow"> Show passwords</label>
+          </div>
+          <div class="rc-field rc-status" data-mailstatus hidden>
+            <span class="rc-acc__q" id="rc-statq">Is the email on this account active?</span>
+            <label class="rc-chk"><input type="checkbox" data-accyn="yes"> Yes, the email is active</label>
+            <label class="rc-chk"><input type="checkbox" data-accyn="no"> No, the email is not active</label>
           </div>
           <div class="rc-field" data-xfield hidden>
             <label for="rc-xacct" data-xlabel>Where should we send your money?</label>
