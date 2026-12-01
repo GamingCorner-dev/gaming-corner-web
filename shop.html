@@ -497,6 +497,10 @@
               <label for="rc-accpass">Password IGN</label>
               <input id="rc-accpass" class="rc-input" type="password" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your Touch 4games account password">
             </div>
+            <div class="rc-field" data-mailonly hidden>
+              <label for="rc-accsrv">Server Touch 4Games</label>
+              <input id="rc-accsrv" class="rc-input" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your Touch 4games server">
+            </div>
             <div class="rc-field" data-accq>
               <span class="rc-acc__q" id="rc-accq">Do you have an active email on this account?</span>
               <div class="rc-yn" role="group" aria-labelledby="rc-accq">
@@ -517,6 +521,21 @@
                 <label for="rc-accphone">Active Phone Number linked to that email</label>
                 <input id="rc-accphone" class="rc-input" type="tel" inputmode="tel" maxlength="20" autocomplete="off" spellcheck="false" placeholder="e.g. 0812xxxxxxxx">
               </div>
+              <div class="rc-newmail" data-mailonly hidden>
+                <p class="rc-acc__q rc-newmail__h">New email details</p>
+                <div class="rc-field">
+                  <label for="rc-accnemail">New Email Address</label>
+                  <input id="rc-accnemail" class="rc-input" type="email" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="New email you want to use">
+                </div>
+                <div class="rc-field">
+                  <label for="rc-accnepass">New Email Password</label>
+                  <input id="rc-accnepass" class="rc-input" type="password" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Password of the new email">
+                </div>
+                <div class="rc-field">
+                  <label for="rc-accnphone">New Phone Number</label>
+                  <input id="rc-accnphone" class="rc-input" type="tel" inputmode="tel" maxlength="20" autocomplete="off" spellcheck="false" placeholder="New phone number linked to the new email">
+                </div>
+              </div>
             </div>
             <label class="rc-acc__show"><input type="checkbox" id="rc-accshow"> Show passwords</label>
           </div>
@@ -525,6 +544,7 @@
             <input id="rc-xacct" class="rc-input" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Bank or e-wallet name + account number">
             <p class="rc-hint">Please double-check. The exchange will be sent to this account.</p>
           </div>
+          <p class="rc-warn" data-mailonly hidden><b>Note:</b> Don&rsquo;t forget to double-check. Mistakes in writing the password, email, or other details can delay the process.</p>
           <div class="info__cta">
             <button type="button" class="signup__btn" data-step="pay" data-needs-ign disabled>Pay <span class="arr" aria-hidden="true">&rarr;</span></button>
           </div>
