@@ -84,7 +84,26 @@
     tog.setAttribute('aria-label', on ? 'Turn background music off' : 'Play background music');
   }
 
+  /* Revisi 136 - lagu lanjut dari detik terakhir saat pindah halaman (Page 1 <-> Page 2), tidak mengulang dari awal.
+     Posisi disimpan selama kunjungan (sessionStorage) dan dipakai saat musik mulai di halaman berikutnya. */
+  var POSKEY = 'gcMusicPos', posApplied = false, lastSave = 0;
+  function savePos() {
+    try { if (audio.currentTime > 0.5) sessionStorage.setItem(POSKEY, String(audio.currentTime)); } catch (e) {}
+  }
+  function applyPos() {
+    if (posApplied) return; posApplied = true;
+    var t = 0; try { t = parseFloat(sessionStorage.getItem(POSKEY)) || 0; } catch (e) {}
+    if (t <= 0.5) return;
+    function seek() { try { if (!audio.duration || t < audio.duration - 1) audio.currentTime = t; else audio.currentTime = 0; } catch (e) {} }
+    try { audio.currentTime = t; } catch (e) {}
+    audio.addEventListener('loadedmetadata', seek, { once: true });
+  }
+  audio.addEventListener('timeupdate', function () { var n = Date.now(); if (n - lastSave > 1000) { lastSave = n; savePos(); } });
+  window.addEventListener('pagehide', savePos);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) savePos(); });
+
   function start() {
+    applyPos();
     var p = audio.play();
     if (p && p.then) {
       p.then(function () { fadeTo(gain()); }).catch(function () { wanted = false; render(); });
@@ -118,7 +137,7 @@
     try { on = sessionStorage.getItem('gcMusicOn') === '1'; } catch (e) {}
     if (!on) return;
     var p;
-    try { p = audio.play(); } catch (e) { p = null; }
+    try { applyPos(); p = audio.play(); } catch (e) { p = null; }
     function ok() { wanted = true; render(); fadeTo(gain()); }
     function arm() {
       var evs = ['pointerdown', 'keydown', 'touchstart'];
