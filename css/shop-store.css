@@ -466,3 +466,20 @@ html.lb-open { overflow: hidden; }
 .gc-inline .neg-dd__opt.is-sel { background: rgba(232, 190, 110, .22); color: #fff; font-weight: 700; }
 .gc-inline .neg-dd__ph { opacity: .7; }
 .gc-inline .neg-dd__none { padding: 12px 14px; opacity: .7; }
+
+/* Revisi 137 - keterangan Sell Account Service (isi poster Selling Account, tanpa gambar) */
+.svc-info { max-width: 1000px; margin: 4px 0 18px; }
+.svc-info__h { margin: 20px 0 10px; font-size: 1.05rem; letter-spacing: .04em; text-transform: uppercase; color: #F0C55E; }
+.svc-info__list { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
+.svc-info__list li { position: relative; padding-left: 30px; line-height: 1.45; }
+.svc-info__list li::before { content: "\2713"; position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 50%; background: #F0C55E; color: #1a1206; font-weight: 800; font-size: 12px; line-height: 20px; text-align: center; }
+.svc-info__note { margin: 16px 0 0; padding: 12px 14px; border-left: 3px solid #F0C55E; background: rgba(240,197,94,.08); border-radius: 0 10px 10px 0; font-size: .95rem; line-height: 1.5; }
+.svc-info__note b { color: #F0C55E; }
+
+/* Revisi 138 - "How to order" di samping daftar Services we offer */
+.svc-cols { display: grid; grid-template-columns: 1fr; gap: 6px 40px; align-items: start; }
+@media (min-width: 860px) { .svc-cols { grid-template-columns: minmax(260px, 1fr) minmax(360px, 1.3fr); } }
+.svc-steps { list-style: none; counter-reset: st; margin: 0 0 18px; padding: 0; display: grid; gap: 10px; }
+.svc-steps li { counter-increment: st; position: relative; padding-left: 36px; line-height: 1.5; }
+.svc-steps li::before { content: counter(st); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: #F0C55E; color: #1a1206; font-weight: 800; font-size: 13px; line-height: 24px; text-align: center; }
+.svc-steps b { color: #F0C55E; font-weight: 700; }
