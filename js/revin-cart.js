@@ -55,11 +55,13 @@
   /* Revisi 148 - Email Change: tidak ada pilihan aktif/tidak aktif, email + password email + nomor HP selalu wajib diisi */
   function forceMail() { return hasAcct(); }
   /* Revisi 150 - Sell Account memakai isian yang sama dengan Email Change, ditambah pilihan centang email aktif / tidak aktif */
+  /* Buy Account Service: tidak perlu kolom Server (hanya jika semua isi keranjang adalah Buy Account) */
+  function onlyBuy() { var a = ids(); return a.length > 0 && a.every(function (k) { return k === 'svc-buy'; }); }
   function needStatus() { return ids().some(function (k) { return catalog[k].need === 'account'; }); }
   function mailOk() { return acc.email.indexOf('@') > 0 && acc.epass.length > 0 && acc.phone.replace(/\D/g, '').length >= 8; }
   function newOk() { return acc.nemail.indexOf('@') > 0 && acc.nepass.length > 0 && acc.nphone.replace(/\D/g, '').length >= 8; }
   function accOk() { return acc.pass.length > 0 && (forceMail() ? (acc.srv.length > 0 && mailOk() && newOk() && (!needStatus() || acc.has === 'yes' || acc.has === 'no')) : (acc.has === 'no' || (acc.has === 'yes' && mailOk()))); }
-  function orderOk() { var xm0 = xmode(); if (xm0) return xacct.length >= 4; return ign.length > 0 && (hasAcct() ? accOk() : acc.srv.length > 0); }
+  function orderOk() { var xm0 = xmode(); if (xm0) return xacct.length >= 4; if (onlyBuy()) return true; return ign.length > 0 && (hasAcct() ? accOk() : (onlyBuy() || acc.srv.length > 0)); }
   var xacct = '';   /* tujuan transfer: hanya di memori, tidak disimpan di browser */
   function xmode() { var m = ''; ids().forEach(function (k) { if (catalog[k].kind) m = catalog[k].kind; }); return m; }
   function xid() { var r = ''; ids().forEach(function (k) { if (catalog[k].kind) r = k; }); return r; }
@@ -81,7 +83,7 @@
   }
 
   function accLines() {
-    if (!hasAcct()) return '\nServer Touch 4Games: ' + acc.srv;
+    if (!hasAcct()) return onlyBuy() ? '' : '\nServer Touch 4Games: ' + acc.srv;
     if (forceMail()) return '\nPassword IGN: ' + acc.pass + '\nServer Touch 4Games: ' + acc.srv + '\nOld email address: ' + acc.email + '\nOld email password: ' + acc.epass + '\nPhone number linked to the old email: ' + acc.phone + '\nNew email address: ' + acc.nemail + '\nNew email password: ' + acc.nepass + '\nNew phone number: ' + acc.nphone + (needStatus() ? '\nEmail status: ' + (acc.has === 'yes' ? 'Active' : 'Not active') : '');
     return '\nPassword IGN: ' + acc.pass + '\nActive email: ' + (acc.has === 'yes' ? 'Yes' : 'No') +
       (acc.has === 'yes' ? '\nActive email address: ' + acc.email + '\nActive email password: ' + acc.epass + '\nPhone number linked to the email: ' + acc.phone : '');
@@ -103,7 +105,7 @@
     var msg = 'Hello Revinz Store, I have made my payment.\n\nOrder:\n' + lines.join('\n') +
       '\n\nPayment method: ' + (isPhp ? 'InstaPay (PHP)' : 'QRIS (Rupiah)') +
       '\nTotal: ' + (isPhp ? php(t.php) : rp(t.total)) +
-      '\nTouch 4games IGN: ' + ign + accLines() + '\n\nI will send my proof of payment in this chat.';
+      (onlyBuy() ? '' : '\nTouch 4games IGN: ' + ign) + accLines() + '\n\nI will send my proof of payment in this chat.';
     return 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg);
   }
 
@@ -155,13 +157,13 @@
         : '<div class="rc-summary__row"><span>You send</span><b>' + php(xa) + '</b></div><div class="rc-summary__row"><span>You receive</span><b>' + rp(t.total) + '</b></div>';
     });
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-nox]'), function (e) { e.style.display = xm ? 'none' : ''; });
-    Array.prototype.forEach.call(cartModal.querySelectorAll('[data-ignfield]'), function (e) { e.hidden = !!xm; });
+    Array.prototype.forEach.call(cartModal.querySelectorAll('[data-ignfield]'), function (e) { e.hidden = !!xm || onlyBuy(); });
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-xfield]'), function (e) { e.hidden = !xm; });
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-xlabel]'), function (e) { e.textContent = xm === 'xbuy' ? 'Where should we send your PHP? (e-wallet or bank name + account number)' : 'Where should we send your Rupiah? (bank or e-wallet name + account number)'; });
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-xlabel-short]'), function (e) { e.textContent = xm === 'xbuy' ? 'Send PHP to' : 'Send Rupiah to'; });
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-xacct-show]'), function (e) { e.textContent = xacct; });
     Array.prototype.forEach.call(cartModal.querySelectorAll('.rc-xline'), function (e) { e.hidden = !xm; });
-    Array.prototype.forEach.call(cartModal.querySelectorAll('.rc-ignline'), function (e) { e.hidden = !!xm; });
+    Array.prototype.forEach.call(cartModal.querySelectorAll('.rc-ignline'), function (e) { e.hidden = !!xm || onlyBuy(); });
     Array.prototype.forEach.call(cartModal.querySelectorAll('.rc-methods'), function (e) { e.hidden = !!xm; });
     Array.prototype.forEach.call(cartModal.querySelectorAll('.rc-sum'), function (e) { e.hidden = !!xm; });
     if (xm) { Array.prototype.forEach.call(cartModal.querySelectorAll('.rc-sum, .rc-php-line, .rc-summary__row--php, [data-php-note]'), function (e) { e.hidden = true; }); }
@@ -169,7 +171,8 @@
     var needAcc = hasAcct() && !xm;
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-accfields]'), function (e) { e.hidden = !needAcc; });
     var fm = forceMail();
-    Array.prototype.forEach.call(cartModal.querySelectorAll('[data-srvplain]'), function (e) { e.hidden = !!xm || hasAcct(); });
+    Array.prototype.forEach.call(cartModal.querySelectorAll('[data-srvplain]'), function (e) { e.hidden = !!xm || hasAcct() || onlyBuy(); });
+    Array.prototype.forEach.call(cartModal.querySelectorAll('[data-srvline]'), function (e) { e.hidden = onlyBuy(); });
     Array.prototype.forEach.call(cartModal.querySelectorAll('#rc-srv, #rc-accsrv'), function (e) { if (e !== document.activeElement && e.value !== acc.srv) e.value = acc.srv; });
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-srv-show]'), function (e) { e.textContent = acc.srv; });
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-mailstatus]'), function (e) { e.hidden = !(needStatus() && needAcc); });
