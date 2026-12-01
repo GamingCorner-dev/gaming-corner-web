@@ -51,10 +51,12 @@
   var acc = { pass: '', has: '', email: '', epass: '', phone: '', srv: '', nemail: '', nepass: '', nphone: '' };
   function hasAcct() { return ids().some(function (k) { return catalog[k].need === 'account' || catalog[k].need === 'email'; }); }
   /* Revisi 148 - Email Change: tidak ada pilihan aktif/tidak aktif, email + password email + nomor HP selalu wajib diisi */
-  function forceMail() { return ids().some(function (k) { return catalog[k].need === 'email'; }); }
+  function forceMail() { return hasAcct(); }
+  /* Revisi 150 - Sell Account memakai isian yang sama dengan Email Change, ditambah pilihan centang email aktif / tidak aktif */
+  function needStatus() { return ids().some(function (k) { return catalog[k].need === 'account'; }); }
   function mailOk() { return acc.email.indexOf('@') > 0 && acc.epass.length > 0 && acc.phone.replace(/\D/g, '').length >= 8; }
   function newOk() { return acc.nemail.indexOf('@') > 0 && acc.nepass.length > 0 && acc.nphone.replace(/\D/g, '').length >= 8; }
-  function accOk() { return acc.pass.length > 0 && (forceMail() ? (acc.srv.length > 0 && mailOk() && newOk()) : (acc.has === 'no' || (acc.has === 'yes' && mailOk()))); }
+  function accOk() { return acc.pass.length > 0 && (forceMail() ? (acc.srv.length > 0 && mailOk() && newOk() && (!needStatus() || acc.has === 'yes' || acc.has === 'no')) : (acc.has === 'no' || (acc.has === 'yes' && mailOk()))); }
   function orderOk() { var xm0 = xmode(); if (xm0) return xacct.length >= 4; return ign.length > 0 && (!hasAcct() || accOk()); }
   var xacct = '';   /* tujuan transfer: hanya di memori, tidak disimpan di browser */
   function xmode() { var m = ''; ids().forEach(function (k) { if (catalog[k].kind) m = catalog[k].kind; }); return m; }
@@ -78,7 +80,7 @@
 
   function accLines() {
     if (!hasAcct()) return '';
-    if (forceMail()) return '\nPassword IGN: ' + acc.pass + '\nServer Touch 4Games: ' + acc.srv + '\nOld email address: ' + acc.email + '\nOld email password: ' + acc.epass + '\nPhone number linked to the old email: ' + acc.phone + '\nNew email address: ' + acc.nemail + '\nNew email password: ' + acc.nepass + '\nNew phone number: ' + acc.nphone;
+    if (forceMail()) return '\nPassword IGN: ' + acc.pass + '\nServer Touch 4Games: ' + acc.srv + '\nOld email address: ' + acc.email + '\nOld email password: ' + acc.epass + '\nPhone number linked to the old email: ' + acc.phone + '\nNew email address: ' + acc.nemail + '\nNew email password: ' + acc.nepass + '\nNew phone number: ' + acc.nphone + (needStatus() ? '\nEmail status: ' + (acc.has === 'yes' ? 'Active' : 'Not active') : '');
     return '\nPassword IGN: ' + acc.pass + '\nActive email: ' + (acc.has === 'yes' ? 'Yes' : 'No') +
       (acc.has === 'yes' ? '\nActive email address: ' + acc.email + '\nActive email password: ' + acc.epass + '\nPhone number linked to the email: ' + acc.phone : '');
   }
@@ -165,11 +167,12 @@
     var needAcc = hasAcct() && !xm;
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-accfields]'), function (e) { e.hidden = !needAcc; });
     var fm = forceMail();
+    Array.prototype.forEach.call(cartModal.querySelectorAll('[data-mailstatus]'), function (e) { e.hidden = !(needStatus() && needAcc); });
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-mailonly]'), function (e) { e.hidden = !(fm && needAcc); });
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-accq]'), function (e) { e.hidden = fm; });
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-accmail]'), function (e) { e.hidden = !(fm || acc.has === 'yes'); });
     [['rc-accemail', 'Old Email Address'], ['rc-accepass', 'Old Email Password'], ['rc-accphone', 'Phone Number linked to that old email']].forEach(function (d) { var lb = cartModal.querySelector('label[for="' + d[0] + '"]'); if (!lb) return; if (!lb.hasAttribute('data-def')) lb.setAttribute('data-def', lb.textContent); lb.textContent = fm ? d[1] : lb.getAttribute('data-def'); });
-    Array.prototype.forEach.call(cartModal.querySelectorAll('[data-accyn]'), function (b) { var on = b.getAttribute('data-accyn') === acc.has; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    Array.prototype.forEach.call(cartModal.querySelectorAll('[data-accyn]'), function (b) { var on = b.getAttribute('data-accyn') === acc.has; if (b.type === 'checkbox') b.checked = on; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     var xin = cartModal.querySelector('#rc-xacct'); if (xin && xin.value !== xacct) xin.value = xacct;
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-ign-show]'), function (e) { e.textContent = ign; });
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-needs-ign]'), function (b) { b.disabled = !orderOk() || list.length === 0; });
@@ -213,7 +216,7 @@
   if (accShow) accShow.addEventListener('change', function () { ['#rc-accpass', '#rc-accepass', '#rc-accnepass'].forEach(function (q) { var el = cartModal.querySelector(q); if (el) el.type = accShow.checked ? 'text' : 'password'; }); });
   cartModal.addEventListener('click', function (e) {
     var yb = e.target.closest ? e.target.closest('[data-accyn]') : null;
-    if (yb) { acc.has = yb.getAttribute('data-accyn'); render(); }
+    if (yb) { var v = yb.getAttribute('data-accyn'); acc.has = (acc.has === v && yb.type === 'checkbox') ? '' : v; render(); }
   });
   var xin0 = cartModal.querySelector('#rc-xacct');
   if (xin0) {
