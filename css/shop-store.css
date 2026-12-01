@@ -495,8 +495,9 @@ button.rs-opt.rs-opt--hl { opacity: 1; border-color: rgba(240,197,94,.75); backg
 @media (prefers-reduced-motion: reduce) { .rs-opt__hl { animation: none; } }
 
 /* Revisi 149 - Email Change: bagian email baru + catatan sebelum Pay */
-.rc-newmail { margin-top: 18px; padding-top: 14px; border-top: 1px dashed rgba(240,197,94,.35); }
-.rc-newmail__h { margin: 0 0 10px; }
+.rc-newmail { margin-top: 22px; padding: 0 16px 16px; border: 1px solid rgba(240,197,94,.55); border-left: 4px solid #F0C55E; border-radius: 14px; background: linear-gradient(180deg, rgba(240,197,94,.10), rgba(240,197,94,.03)); box-shadow: 0 0 22px rgba(240,197,94,.10); overflow: hidden; }
+.rc-newmail__h { margin: 0 -16px 14px; padding: 11px 16px; background: rgba(240,197,94,.18); border-bottom: 1px solid rgba(240,197,94,.4); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: .95em; display: flex; align-items: center; gap: 8px; }
+.rc-newmail__h::before { content: "\2605"; color: #F0C55E; }
 .rc-warn { margin: 14px 0 4px; padding: 12px 14px; border-left: 3px solid #F0C55E; background: rgba(240,197,94,.08); border-radius: 0 10px 10px 0; font-size: .92rem; line-height: 1.5; }
 .rc-warn b { color: #F0C55E; }
 
