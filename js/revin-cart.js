@@ -86,9 +86,9 @@
 
   function accLines() {
     if (!hasAcct()) return onlyBuy() ? '' : '\nServer Touch 4Games: ' + acc.srv;
-    if (forceMail() && !emailChange()) return '\nPassword IGN: ' + acc.pass + '\nServer Touch 4Games: ' + acc.srv + '\nEmail address linked to the account: ' + acc.email + '\nEmail password: ' + acc.epass + '\nPhone number linked to that email: ' + acc.phone + (needStatus() ? '\nEmail status: ' + (acc.has === 'yes' ? 'Active' : 'Not active') : '');
-    if (forceMail()) return '\nPassword IGN: ' + acc.pass + '\nServer Touch 4Games: ' + acc.srv + '\nOld email address: ' + acc.email + '\nOld email password: ' + acc.epass + '\nPhone number linked to the old email: ' + acc.phone + '\nNew email address: ' + acc.nemail + '\nNew email password: ' + acc.nepass + '\nNew phone number: ' + acc.nphone + (needStatus() ? '\nEmail status: ' + (acc.has === 'yes' ? 'Active' : 'Not active') : '');
-    return '\nPassword IGN: ' + acc.pass + '\nActive email: ' + (acc.has === 'yes' ? 'Yes' : 'No') +
+    if (forceMail() && !emailChange()) return '\nPassword Touch 4Games IGN: ' + acc.pass + '\nServer Touch 4Games: ' + acc.srv + '\nEmail address linked to the account: ' + acc.email + '\nEmail password: ' + acc.epass + '\nPhone number linked to that email: ' + acc.phone + (needStatus() ? '\nEmail status: ' + (acc.has === 'yes' ? 'Active' : 'Not active') : '');
+    if (forceMail()) return '\nPassword Touch 4Games IGN: ' + acc.pass + '\nServer Touch 4Games: ' + acc.srv + '\nOld email address: ' + acc.email + '\nOld email password: ' + acc.epass + '\nPhone number linked to the old email: ' + acc.phone + '\nNew email address: ' + acc.nemail + '\nNew email password: ' + acc.nepass + '\nNew phone number: ' + acc.nphone + (needStatus() ? '\nEmail status: ' + (acc.has === 'yes' ? 'Active' : 'Not active') : '');
+    return '\nPassword Touch 4Games IGN: ' + acc.pass + '\nActive email: ' + (acc.has === 'yes' ? 'Yes' : 'No') +
       (acc.has === 'yes' ? '\nActive email address: ' + acc.email + '\nActive email password: ' + acc.epass + '\nPhone number linked to the email: ' + acc.phone : '');
   }
   function waLink() {
