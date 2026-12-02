@@ -859,3 +859,14 @@ main, .site-footer { position: relative; z-index: 1; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Revisi 160 - scrollbar bertema hitam-emas (halaman, pop-up, daftar) */
+* { scrollbar-color: rgba(232, 194, 122, .6) #0b0a07; scrollbar-width: auto; }
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar { width: 12px; height: 12px; background: #0b0a07; }
+  ::-webkit-scrollbar-track { background: #0b0a07; }
+  ::-webkit-scrollbar-thumb { background: rgba(232, 194, 122, .6); border-radius: 8px; border: 2px solid #0b0a07; }
+  ::-webkit-scrollbar-thumb:hover { background: #E8C27A; }
+  ::-webkit-scrollbar-corner { background: #0b0a07; }
+  ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+}
