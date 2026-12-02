@@ -184,7 +184,7 @@
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-accmail]'), function (e) { e.hidden = !(fm || acc.has === 'yes'); });
     var ec = emailChange();
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-fullonly]'), function (e) { e.hidden = !(ec && needAcc); });
-    [['rc-accemail', ec ? 'Old Email Address' : 'Email Address linked to your Touch 4Games account'], ['rc-accepass', ec ? 'Old Email Password' : 'Email Password'], ['rc-accphone', ec ? 'Phone Number linked to that old email' : 'Phone Number linked to that email']].forEach(function (d) { var lb = cartModal.querySelector('label[for="' + d[0] + '"]'); if (!lb) return; if (!lb.hasAttribute('data-def')) lb.setAttribute('data-def', lb.textContent); lb.textContent = fm ? d[1] : lb.getAttribute('data-def'); });
+    [['rc-accemail', 'Email Address linked to your Touch 4Games account'], ['rc-accepass', 'Email Password'], ['rc-accphone', 'Phone Number linked to that email']].forEach(function (d) { var lb = cartModal.querySelector('label[for="' + d[0] + '"]'); if (!lb) return; if (!lb.hasAttribute('data-def')) lb.setAttribute('data-def', lb.textContent); lb.textContent = fm ? d[1] : lb.getAttribute('data-def'); });
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-accyn]'), function (b) { var on = b.getAttribute('data-accyn') === acc.has; if (b.type === 'checkbox') b.checked = on; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     var xin = cartModal.querySelector('#rc-xacct'); if (xin && xin.value !== xacct) xin.value = xacct;
     Array.prototype.forEach.call(cartModal.querySelectorAll('[data-ign-show]'), function (e) { e.textContent = ign; });
