@@ -93,14 +93,43 @@
             <span class="gm-body"><span class="gm-t">Snake</span><span class="gm-d">Eat, grow, and don&rsquo;t crash. How long can you get?</span></span>
             <span class="gm-go">Play <i aria-hidden="true">&rarr;</i></span>
           </button></li>
+          <li><button type="button" class="gm-card" data-modal="chess-modal">
+            <span class="gm-art" aria-hidden="true"><svg viewBox="0 0 64 64" width="44" height="44" fill="currentColor"><path d="M32 6a7 7 0 0 0-4 12.8C24.5 21 23 24 23 27h18c0-3-1.500-6-5-8.200A7 7 0 0 0 32 6zM21 30h22l-2.500 9c4 2.500 6 6.500 6 11.500V56H17.500v-5.500c0-5 2-9 6-11.500L21 30z"/></svg></span>
+            <span class="gm-body"><span class="gm-t">Chess</span><span class="gm-d">Play against the computer. Choose Easy, Medium or Hard.</span></span>
+            <span class="gm-go">Play <i aria-hidden="true">&rarr;</i></span>
+          </button></li>
           <li><div class="gm-card is-soon"><span class="gm-art gm-art--q" aria-hidden="true">?</span><span class="gm-body"><span class="gm-t">Game 2</span><span class="gm-d">A new game is on the way.</span></span><span class="gm-soon">Coming soon</span></div></li>
           <li><div class="gm-card is-soon"><span class="gm-art gm-art--q" aria-hidden="true">?</span><span class="gm-body"><span class="gm-t">Game 3</span><span class="gm-d">A new game is on the way.</span></span><span class="gm-soon">Coming soon</span></div></li>
           <li><div class="gm-card is-soon"><span class="gm-art gm-art--q" aria-hidden="true">?</span><span class="gm-body"><span class="gm-t">Game 4</span><span class="gm-d">A new game is on the way.</span></span><span class="gm-soon">Coming soon</span></div></li>
-          <li><div class="gm-card is-soon"><span class="gm-art gm-art--q" aria-hidden="true">?</span><span class="gm-body"><span class="gm-t">Game 5</span><span class="gm-d">A new game is on the way.</span></span><span class="gm-soon">Coming soon</span></div></li>
         </ul>
       </section>
     </div>
   </main>
+
+  <!-- Pop-up game Catur -->
+  <div class="gc-modal" id="chess-modal" role="dialog" aria-modal="true" aria-labelledby="chess-title" hidden>
+    <div class="gc-modal__backdrop" data-close></div>
+    <div class="gc-modal__dialog gc-modal__dialog--chess" tabindex="-1">
+      <button type="button" class="gc-modal__close" data-close aria-label="Close">&times;</button>
+      <div class="gc-modal__scroll ch">
+        <p class="eyebrow eyebrow--sm">Mini game</p>
+        <h3 class="gc-modal__title" id="chess-title">Chess</h3>
+        <p class="ch__status" id="ch-status" aria-live="polite">Choose your side and level, then press Play.</p>
+        <div class="ch__board" id="ch-board">
+          <div class="ch__grid" id="ch-grid"></div>
+          <div class="ch__overlay" id="ch-overlay">
+            <p class="ch__label">Play as</p>
+            <div class="ch__opts"><button type="button" class="ch__opt is-on" data-side="w">White</button><button type="button" class="ch__opt" data-side="b">Black</button></div>
+            <p class="ch__label">Level</p>
+            <div class="ch__opts"><button type="button" class="ch__opt" data-lvl="1">Easy</button><button type="button" class="ch__opt is-on" data-lvl="2">Medium</button><button type="button" class="ch__opt" data-lvl="3">Hard</button></div>
+            <button type="button" class="signup__btn" id="ch-start">Play <span class="arr" aria-hidden="true">&rarr;</span></button>
+          </div>
+          <div class="ch__promo" id="ch-promo" hidden></div>
+        </div>
+        <div class="ch__bar"><button type="button" class="ch__opt" id="ch-undo" disabled>&larr; Undo</button><button type="button" class="ch__opt" id="ch-new">New game</button></div>
+      </div>
+    </div>
+  </div>
 
   <!-- Pop-up game Snake -->
   <div class="gc-modal" id="snake-modal" role="dialog" aria-modal="true" aria-labelledby="snake-title" hidden>
@@ -225,5 +254,6 @@
   <script src="js/visitor-counter.js" defer></script>
   <script src="js/chat-widget.js" defer></script>
   <script src="js/snake.js" defer></script>
+  <script src="js/chess.js" defer></script>
 </body>
 </html>
