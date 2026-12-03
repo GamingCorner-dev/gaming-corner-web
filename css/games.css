@@ -34,3 +34,39 @@ button.gm-card:hover .gm-go i { transform: translateX(4px); }
 .sn__pad [data-d=up] { grid-area: up; } .sn__pad [data-d=left] { grid-area: left; } .sn__pad [data-d=down] { grid-area: down; } .sn__pad [data-d=right] { grid-area: right; }
 @media (hover: none) { .sn__pad { display: grid; } }
 .sn__hint { margin: 14px 0 0; font-size: .82rem; color: var(--faint); }
+
+/* Pop-up Catur */
+.gc-modal__dialog--chess { width: min(560px, 100%); }
+.ch { text-align: center; }
+.ch .gc-modal__title { margin-bottom: 8px; }
+.ch__status { min-height: 1.5em; margin: 0 0 12px; color: var(--text-2); font-weight: 600; font-size: .98rem; }
+.ch__status[data-kind=check] { color: #ff9b7a; } .ch__status[data-kind=win] { color: #8fe0a0; } .ch__status[data-kind=lose] { color: #ff8f8f; } .ch__status[data-kind=think] { color: var(--gold); }
+.ch__board { position: relative; width: 100%; max-width: 460px; margin: 0 auto; aspect-ratio: 1; border-radius: 12px; overflow: hidden; border: 1px solid rgba(232, 190, 110, .6); box-shadow: 0 0 28px rgba(232, 190, 110, .18); }
+.ch__grid { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.ch__sq { position: relative; display: grid; place-items: center; cursor: pointer; min-width: 0; min-height: 0; overflow: hidden; }
+.ch__sq.is-light { background: #5b4721; } .ch__sq.is-dark { background: #2b2111; }
+.ch__sq.is-last { box-shadow: inset 0 0 0 100px rgba(240, 197, 94, .26); }
+.ch__sq.is-sel { box-shadow: inset 0 0 0 3px #F0C55E, inset 0 0 0 100px rgba(240, 197, 94, .22); }
+.ch__sq.is-check { background-image: radial-gradient(circle, rgba(255, 60, 40, .85) 0, rgba(255, 60, 40, 0) 70%); }
+.ch__sq.is-target::before { content: ""; position: absolute; width: 28%; height: 28%; border-radius: 50%; background: rgba(240, 197, 94, .75); }
+.ch__sq.is-cap::before { content: ""; position: absolute; inset: 5%; border-radius: 50%; border: 4px solid rgba(240, 197, 94, .8); }
+.ch__co { position: absolute; font: 700 10px var(--font-body); font-style: normal; opacity: .8; color: #E8C27A; pointer-events: none; z-index: 0; }
+.ch__co--f { right: 4px; bottom: 1px; } .ch__co--r { left: 4px; top: 1px; }
+.ch__pc { position: relative; z-index: 1; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", "Arial Unicode MS", sans-serif; font-size: var(--cs, 40px); line-height: 1; pointer-events: none; }
+.ch__pc.is-w { color: #fffaf0; -webkit-text-stroke: 1.6px #0d0903; paint-order: stroke fill; text-shadow: 0 0 6px rgba(255, 244, 214, .35), 0 2px 3px rgba(0, 0, 0, .7); }
+.ch__pc.is-b { color: #0b0805; -webkit-text-stroke: 1.5px #F5D78E; paint-order: stroke fill; text-shadow: 0 0 6px rgba(240, 197, 94, .55), 0 2px 3px rgba(0, 0, 0, .7); }
+.ch__overlay { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 18px; background: rgba(8, 7, 5, .95); }
+.ch__overlay[hidden], .ch__promo[hidden] { display: none; }
+.ch__label { margin: 4px 0 0; color: var(--muted); font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.ch__opts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.ch__opt { font: 700 .95rem var(--font-body); color: var(--text); padding: 9px 18px; border-radius: 999px; background: #15120c; border: 1px solid rgba(255, 220, 160, .28); cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+.ch__opt:hover:not(:disabled) { border-color: var(--gold); }
+.ch__opt.is-on { background: var(--gold); color: #1a1206; border-color: var(--gold); }
+.ch__opt:disabled { opacity: .4; cursor: default; }
+.ch__overlay .signup__btn { margin-top: 8px; }
+.ch__promo { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 10px; padding: 20px; background: rgba(8, 7, 5, .88); }
+.ch__promo p { flex-basis: 100%; margin: 0 0 4px; color: var(--gold); font-weight: 700; }
+.ch__promo button { width: 66px; height: 66px; border-radius: 14px; background: #3a2d15; border: 1px solid rgba(255, 220, 160, .4); cursor: pointer; }
+.ch__promo .ch__pc { font-size: 42px; }
+.ch__bar { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
+@media (max-width: 520px) { .ch__label { font-size: .72rem; } .ch__opt { padding: 8px 14px; font-size: .88rem; } }
