@@ -232,7 +232,9 @@
     if (my !== tok || over) return;
     var m = bestMove(g, level); thinking = false;
     if (!m) { finishCheck(); render(); return; }
-    apply(m); render(); finishCheck(); render();
+    apply(m); render(); finishCheck();
+    if (m.fl === 2 && !over && !inCheck(g)) say('Computer captured en passant (a special pawn rule). Your move.', '');
+    render();
   }
   function onSquare(sq) {
     if (!playing || thinking || over || g.turn !== player || !promoEl.hidden) return;
