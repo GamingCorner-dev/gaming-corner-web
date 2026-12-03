@@ -275,5 +275,16 @@
   undoBtn.addEventListener('click', undo);
   new MutationObserver(function () { if (modal.hidden) { tok++; thinking = false; } else { setChoice('side', player === 1 ? 'w' : 'b'); setChoice('lvl', level); if (!playing) { fresh(); say('Choose your side and level, then press Play.', ''); } else if (g.turn !== player && !over) { afterMove(); } render(); } }).observe(modal, { attributes: true, attributeFilter: ['hidden'] });
   window.addEventListener('resize', function () { if (!modal.hidden) render(); });
+  /* Tema papan */
+  var boardEl = document.getElementById('ch-board'), themeBtns = modal.querySelectorAll('.ch__theme');
+  function setTheme(t, save) {
+    if (!/^[1-4]$/.test(t)) t = '4';
+    boardEl.setAttribute('data-theme', t);
+    Array.prototype.forEach.call(themeBtns, function (b) { b.classList.toggle('is-on', b.getAttribute('data-theme') === t); });
+    if (save) { try { localStorage.setItem('gcChessTheme', t); } catch (e) {} }
+  }
+  var savedTheme = '4'; try { savedTheme = localStorage.getItem('gcChessTheme') || '4'; } catch (e) {}
+  setTheme(savedTheme, false);
+  Array.prototype.forEach.call(themeBtns, function (b) { b.addEventListener('click', function () { setTheme(b.getAttribute('data-theme'), true); }); });
   fresh();
 })();
