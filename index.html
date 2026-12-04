@@ -45,6 +45,7 @@
   <link rel="stylesheet" href="css/intro-fx.css">
   <link rel="stylesheet" href="css/intro-lite.css">
   <link rel="stylesheet" href="css/intro-world.css">
+  <link rel="stylesheet" href="css/gate3d.css">
   <link rel="stylesheet" href="css/scroll-reveal.css">
   <link rel="stylesheet" href="css/hover-tilt.css">
   <link rel="stylesheet" href="css/team.css">
@@ -88,6 +89,7 @@
   </script>
   <script src="js/intro-world.js" defer></script>
   <script src="js/intro.js" defer></script>
+  <script src="js/gate3d.js" defer></script>
   <script src="js/title-fx.js" defer></script>
   <script src="js/logo-burst.js" defer></script>
   <script src="js/visitor-counter.js" defer></script>
@@ -96,6 +98,18 @@
 </head>
 <body>
   <div class="gc-intro" id="gc-intro" role="dialog" aria-label="Welcome to Gaming Corner">
+    <div class="gc-gate">
+      <canvas class="gc-gate__cv" aria-hidden="true"></canvas>
+      <div class="gc-gate__ui">
+        <div class="gc-gate__top"><span class="gc-gate__brand">Gaming <b>Corner</b></span><span class="gc-gate__badge"><i></i>Community open</span></div>
+        <div class="gc-gate__bl"><p class="gc-gate__k">Gaming community</p><p class="gc-gate__t">Play &middot; Connect &middot; Grow. Press start to enter.</p></div>
+        <div class="gc-gate__br">
+          <button class="gc-pill gc-pill--solid" type="button" data-gate="home"><span class="gc-pill__fill"></span><span class="gc-pill__tx">Home</span></button>
+          <button class="gc-pill gc-pill--ghost" type="button" data-gate="shop"><span class="gc-pill__fill"></span><span class="gc-pill__tx">Shop &rarr;</span></button>
+        </div>
+        <button class="gc-gate__scroll" type="button">Scroll</button>
+      </div>
+    </div>
     <div class="gc-intro__dust" aria-hidden="true"></div>
     <video class="gc-intro__bg" src="assets/video/intro-bg.mp4" poster="assets/img/intro-bg-poster.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
     <div class="gc-intro__sweep" aria-hidden="true"></div>
