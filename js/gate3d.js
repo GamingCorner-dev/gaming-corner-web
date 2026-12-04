@@ -313,7 +313,6 @@
   window.addEventListener('touchmove', function (ev) { if (ty == null) return; var y = ev.touches[0].clientY; lastIn = performance.now(); S.mxT = (ev.touches[0].clientX / window.innerWidth) * 2 - 1; S.myT = (y / window.innerHeight) * 2 - 1; anim = null; S.pT = Math.max(0, Math.min(1, S.pT + (ty - y) * 0.0026)); ty = y; ev.preventDefault(); }, { passive: false });
   window.addEventListener('touchend', function () { ty = null; if (S.pT > 0.35 && S.pT < 1) diveTo(1, 900); else if (S.pT <= 0.35 && S.pT > 0) diveTo(0, 500); }, { passive: true });
   window.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'touch') return; lastIn = performance.now(); S.mxT = (ev.clientX / window.innerWidth) * 2 - 1; S.myT = (ev.clientY / window.innerHeight) * 2 - 1; });
-  window.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowDown' || ev.key === 'PageDown' || ev.key === ' ') { diveTo(1, 1700); ev.preventDefault(); } else if (ev.key === 'ArrowUp') { diveTo(0, 900); } });
   /* HP: logo ikut miring saat jari menyentuh / HP dimiringkan (Android); kalau tidak ada gerakan, logo bergoyang pelan sendiri */
   window.addEventListener('deviceorientation', function (ev) { if (!coarse || ev.gamma == null || ev.beta == null) return; lastIn = performance.now(); S.mxT = Math.max(-1, Math.min(1, ev.gamma / 22)); S.myT = Math.max(-1, Math.min(1, (ev.beta - 50) / 25)); });
   var homeBtn = gate.querySelector('[data-gate="home"]'), shopBtn = gate.querySelector('[data-gate="shop"]');
