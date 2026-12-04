@@ -1,5 +1,9 @@
 /* Revisi 165 - Opening 3D (stik + logo emas) dan tombol pill bergerak */
 .gc-gate { display: none; }
+/* Revisi 166: sembunyikan opening lama sejak awal bila WebGL ada */
+html.gc-3d .gc-intro { background: #050403; }
+html.gc-3d .gc-intro > :not(.gc-gate) { display: none !important; }
+html.gc-3d .gc-intro .gc-gate { display: block; position: absolute; inset: 0; z-index: 3; background: #050403; }
 .gc-intro.gc-intro--3d .gc-gate { display: block; position: absolute; inset: 0; z-index: 3; background: #050403; }
 .gc-intro.gc-intro--3d { background: #050403; }
 .gc-intro.gc-intro--3d > :not(.gc-gate) { display: none !important; }
