@@ -267,7 +267,7 @@
   function sstep(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
   function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (x * 6 - 15) + 10); }
 
-  var S = { p: 0, pT: 0, mx: 0, my: 0, mxT: 0, myT: 0, t: 0, intro: 0, q: 0.7, W: 0, H: 0, frozen: false, done: false };
+  var S = { p: 0, pT: 0, mx: 0, my: 0, mxT: 0, myT: 0, t: 0, intro: 0, q: 0.7, W: 0, H: 0, frozen: false, done: false, dest: 'home' };
   var need = true;
   function resize() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2), r = cv.getBoundingClientRect();
@@ -295,7 +295,7 @@
     gl.uniform3f(U.uCR, right[0], right[1], right[2]); gl.uniform3f(U.uCU, up[0], up[1], up[2]); gl.uniform1f(U.uF, 1.7);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     /* tampilan HTML ikut: tombol memudar saat kamera masuk */
-    gate.style.setProperty('--gp', e.toFixed(4));
+    gate.style.setProperty('--gp', e.toFixed(4)); gate.classList.toggle('is-diving', e > 0.02);
   }
 
   /* ---------- input ---------- */
@@ -307,17 +307,17 @@
   }
   var anim = null;
   function diveTo(v, ms) { var a = S.pT, t0 = performance.now(); anim = { a: a, v: v, t0: t0, ms: ms }; }
-  window.addEventListener('wheel', function (ev) { if (!document.body.contains(gate)) return; anim = null; S.pT = Math.max(0, Math.min(1, S.pT + ev.deltaY * 0.0011)); ev.preventDefault(); }, { passive: false });
+  window.addEventListener('wheel', function (ev) { if (!document.body.contains(gate)) return; anim = null; S.dest = 'home'; S.pT = Math.max(0, Math.min(1, S.pT + ev.deltaY * 0.0011)); ev.preventDefault(); }, { passive: false });
   var coarse = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches), lastIn = performance.now(), ty = null;
   window.addEventListener('touchstart', function (ev) { if (ev.target.closest && ev.target.closest('.gc-pill')) return; ty = ev.touches[0].clientY; lastIn = performance.now(); S.mxT = (ev.touches[0].clientX / window.innerWidth) * 2 - 1; S.myT = (ev.touches[0].clientY / window.innerHeight) * 2 - 1; }, { passive: true });
-  window.addEventListener('touchmove', function (ev) { if (ty == null) return; var y = ev.touches[0].clientY; lastIn = performance.now(); S.mxT = (ev.touches[0].clientX / window.innerWidth) * 2 - 1; S.myT = (y / window.innerHeight) * 2 - 1; anim = null; S.pT = Math.max(0, Math.min(1, S.pT + (ty - y) * 0.0026)); ty = y; ev.preventDefault(); }, { passive: false });
+  window.addEventListener('touchmove', function (ev) { if (ty == null) return; var y = ev.touches[0].clientY; lastIn = performance.now(); S.mxT = (ev.touches[0].clientX / window.innerWidth) * 2 - 1; S.myT = (y / window.innerHeight) * 2 - 1; anim = null; S.dest = 'home'; S.pT = Math.max(0, Math.min(1, S.pT + (ty - y) * 0.0026)); ty = y; ev.preventDefault(); }, { passive: false });
   window.addEventListener('touchend', function () { ty = null; if (S.pT > 0.35 && S.pT < 1) diveTo(1, 900); else if (S.pT <= 0.35 && S.pT > 0) diveTo(0, 500); }, { passive: true });
   window.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'touch') return; lastIn = performance.now(); S.mxT = (ev.clientX / window.innerWidth) * 2 - 1; S.myT = (ev.clientY / window.innerHeight) * 2 - 1; });
   /* HP: logo ikut miring saat jari menyentuh / HP dimiringkan (Android); kalau tidak ada gerakan, logo bergoyang pelan sendiri */
   window.addEventListener('deviceorientation', function (ev) { if (!coarse || ev.gamma == null || ev.beta == null) return; lastIn = performance.now(); S.mxT = Math.max(-1, Math.min(1, ev.gamma / 22)); S.myT = Math.max(-1, Math.min(1, (ev.beta - 50) / 25)); });
   var homeBtn = gate.querySelector('[data-gate="home"]'), shopBtn = gate.querySelector('[data-gate="shop"]');
-  if (homeBtn) homeBtn.addEventListener('click', function () { diveTo(1, 1800); });
-  if (shopBtn) shopBtn.addEventListener('click', function () { var b = intro.querySelector('.gc-intro__shopbtn'); if (b) b.click(); });
+  if (homeBtn) homeBtn.addEventListener('click', function () { S.dest = 'home'; diveTo(1, 1800); });
+  if (shopBtn) shopBtn.addEventListener('click', function () { S.dest = 'shop'; diveTo(1, 1800); });   /* Shop: animasi masuk layar stik sama seperti Home, lalu membuka halaman Shop */
   var cue = gate.querySelector('.gc-gate__scroll'); if (cue) cue.addEventListener('click', function () { diveTo(1, 1700); });
 
   /* ---------- loop ---------- */
@@ -335,7 +335,8 @@
     /* kualitas otomatis */
     if (dt > 0.034) { slow++; fast = 0; } else { fast++; if (slow > 0 && fast > 30) slow--; }
     if (slow > 24 && S.q > 0.36) { S.q = Math.max(0.36, S.q * 0.82); slow = 0; }
-    if (S.p > 0.985 && !S.fading) { S.fading = true; intro.style.transition = 'opacity .6s ease'; intro.style.opacity = '0'; setTimeout(function () { if (S.p > 0.95) leave(); else S.fading = false; }, 620); }
+    if (S.p > 0.985 && S.dest === 'shop' && !S.done) { S.done = true; var sb = intro.querySelector('.gc-intro__shopbtn'); if (sb) sb.click(); else window.location.href = 'shop.html'; }
+    if (S.p > 0.985 && !S.fading && S.dest !== 'shop') { S.fading = true; intro.style.transition = 'opacity .6s ease'; intro.style.opacity = '0'; setTimeout(function () { if (S.p > 0.95) leave(); else S.fading = false; }, 620); }
     if (S.p < 0.9 && S.fading && !S.done) { S.fading = false; intro.style.opacity = '1'; }
     requestAnimationFrame(frame);
   }
