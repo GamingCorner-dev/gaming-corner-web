@@ -249,24 +249,32 @@
 
   /* isi layar stik */
   function drawScreen() {
-    var c = document.createElement('canvas'); c.width = 2048; c.height = 1152; var x = c.getContext('2d'); x.scale(2, 2);
-    var g = x.createRadialGradient(512, 250, 20, 512, 288, 560); g.addColorStop(0, '#2a2112'); g.addColorStop(.55, '#120e08'); g.addColorStop(1, '#050403');
-    x.fillStyle = g; x.fillRect(0, 0, 1024, 576);
-    x.strokeStyle = 'rgba(232,194,122,.07)'; x.lineWidth = 1;
-    for (var i = 0; i < 1024; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 576); x.stroke(); }
-    for (var j = 0; j < 576; j += 32) { x.beginPath(); x.moveTo(0, j); x.lineTo(1024, j); x.stroke(); }
-    var halo = x.createRadialGradient(512, 175, 10, 512, 175, 250); halo.addColorStop(0, 'rgba(232,194,122,.35)'); halo.addColorStop(1, 'rgba(232,194,122,0)');
-    x.fillStyle = halo; x.fillRect(0, 0, 1024, 576);
-    function finish(img) {
-      if (img) { var w = 200, h = w * img.height / img.width; x.drawImage(img, 512 - w / 2, 175 - h / 2, w, h); }
+    var c = document.createElement('canvas'); c.width = 2048; c.height = 1152; var x = c.getContext('2d');
+    var logoImg = null, fontOk = false;
+    /* seluruh layar digambar ulang dari nol setiap kali (supaya teks tidak numpuk dobel) */
+    function paint() {
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 2048, 1152); x.scale(2, 2);
+      var g = x.createRadialGradient(512, 250, 20, 512, 288, 560); g.addColorStop(0, '#2a2112'); g.addColorStop(.55, '#120e08'); g.addColorStop(1, '#050403');
+      x.fillStyle = g; x.fillRect(0, 0, 1024, 576);
+      x.strokeStyle = 'rgba(232,194,122,.07)'; x.lineWidth = 1;
+      for (var i = 0; i < 1024; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 576); x.stroke(); }
+      for (var j = 0; j < 576; j += 32) { x.beginPath(); x.moveTo(0, j); x.lineTo(1024, j); x.stroke(); }
+      var halo = x.createRadialGradient(512, 175, 10, 512, 175, 250); halo.addColorStop(0, 'rgba(232,194,122,.35)'); halo.addColorStop(1, 'rgba(232,194,122,0)');
+      x.fillStyle = halo; x.fillRect(0, 0, 1024, 576);
+      if (logoImg) { var w = 200, h = w * logoImg.height / logoImg.width; x.drawImage(logoImg, 512 - w / 2, 175 - h / 2, w, h); }
       x.textAlign = 'center'; x.fillStyle = '#F3EEE4'; x.font = '800 66px Oxanium, Arial, sans-serif';
       x.fillText('GAMING', 512, 372); x.fillStyle = '#E8C27A'; x.fillText('CORNER', 512, 446);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texScr);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); need = true;
     }
-    var li = new Image(); li.onload = function () { finish(li); }; li.onerror = function () { finish(null); }; li.src = 'assets/img/logo-512.webp';
-    finish(null);
+    var li = new Image(); li.onload = function () { logoImg = li; paint(); }; li.src = 'assets/img/logo-512.webp';
+    paint();
+    /* gambar ulang setelah font Oxanium siap (tidak dobel, karena paint() menghapus dulu) */
+    /* font Google bisa datang terlambat: gambar ulang beberapa kali + saat font selesai dimuat */
+    [600, 1500, 3000, 6000].forEach(function (ms) { setTimeout(function () { try { document.fonts.load('800 66px Oxanium').then(paint, function () {}); } catch (e) {} }, ms); });
+    try { if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', paint); } catch (e) {}
+    try { if (document.fonts && document.fonts.load) { document.fonts.load('800 66px Oxanium').then(paint, function () {}); if (document.fonts.ready) document.fonts.ready.then(paint); } } catch (e) {}
   }
   drawScreen();
 
