@@ -81,6 +81,8 @@
     (function (d) {
       try { if (sessionStorage.getItem('gcIntroSeen')) return; } catch (e) {}
       d.documentElement.classList.add('gc-intro-on');
+      /* Revisi 166: jika WebGL tersedia, opening lama disembunyikan sejak awal (tidak sempat berkedip sebelum opening 3D tampil) */
+      try { var cv = d.createElement('canvas'), gx = cv.getContext('webgl') || cv.getContext('experimental-webgl'); if (gx) { d.documentElement.classList.add('gc-3d'); var lx = gx.getExtension('WEBGL_lose_context'); if (lx) lx.loseContext(); } } catch (e) {}
       ['intro-war', 'intro-mage', 'intro-girl'].forEach(function (n) {   /* Revisi 33: muat gambar karakter lebih awal */
         var l = d.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = 'assets/img/' + n + '.webp'; d.head.appendChild(l);
       });
