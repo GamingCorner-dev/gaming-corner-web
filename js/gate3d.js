@@ -66,7 +66,7 @@
   var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   var FS = [
     'precision ' + PREC + ' float;',
-    'uniform vec2 uRes;uniform float uT,uIn,uP,uLogoOn,uQ,uAS;uniform vec2 uM;',
+    'uniform vec2 uRes;uniform float uT,uIn,uP,uLogoOn,uQ,uAS;uniform vec2 uM;uniform vec3 uKP,uKR;',
     'uniform vec3 uCP,uCF,uCR,uCU;uniform float uF;',
     'uniform sampler2D uLogo,uScr;',
     'const vec3 GOLD=vec3(1.,.80,.42);',
@@ -143,11 +143,12 @@
     /* logo emas: dibuat dari beberapa lapis bidang (jadi tebal) */
     'vec4 logo(vec3 ro,vec3 rd,vec3 C,out float tL){',
     ' tL=1e9;if(uLogoOn<.5)return vec4(0.);',
-    ' float ay=uM.x*.5+sin(uT*.55)*.13,ax=-uM.y*.22+sin(uT*.43)*.03;',
-    ' float cy=cos(ay),sy=sin(ay),cx=cos(ax),sx=sin(ax);',
+    ' float ay=uM.x*.5+sin(uT*.55)*.13+uKR.y,ax=-uM.y*.22+sin(uT*.43)*.03+uKR.x,az=uKR.z;',
+    ' float cy=cos(ay),sy=sin(ay),cx=cos(ax),sx=sin(ax),cz=cos(az),sz=sin(az);',
     ' mat3 Ry=mat3(cy,0.,-sy, 0.,1.,0., sy,0.,cy);',
     ' mat3 Rx=mat3(1.,0.,0., 0.,cx,sx, 0.,-sx,cx);',
-    ' mat3 Rm=Ry*Rx;mat3 Ri=mat3(Rm[0][0],Rm[1][0],Rm[2][0],Rm[0][1],Rm[1][1],Rm[2][1],Rm[0][2],Rm[1][2],Rm[2][2]);',
+    ' mat3 Rz=mat3(cz,sz,0., -sz,cz,0., 0.,0.,1.);',
+    ' mat3 Rm=Ry*Rx*Rz;mat3 Ri=mat3(Rm[0][0],Rm[1][0],Rm[2][0],Rm[0][1],Rm[1][1],Rm[2][1],Rm[0][2],Rm[1][2],Rm[2][2]);',
     ' vec3 o=Ri*(ro-C),d=Ri*rd;',
     ' float W=1.78,H=1.95,TH=.26;',
     ' if(abs(d.z)<1e-4)return vec4(0.);',
@@ -185,7 +186,7 @@
     ' vec3 inv=1./rd;vec3 t0=(bmin-ro)*inv,t1=(bmax-ro)*inv;vec3 tmn=min(t0,t1),tmx=max(t0,t1);',
     ' float tn=max(max(tmn.x,tmn.y),max(tmn.z,0.)),tf=min(min(tmx.x,tmx.y),tmx.z);',
     ' vec3 C=vec3(0.,1.78+uP*0.+sin(uT*.9)*.05,0.);',
-    ' C.y+=3.2*smoothstep(0.,.55,uP)+(1.-uIn)*(-1.3);',
+    ' C.y+=3.2*smoothstep(0.,.55,uP)+(1.-uIn)*(-1.3);C+=uKP;',
     ' if(tf>tn){',
     '  float t=tn;vec2 h=vec2(1.,0.);bool hit=false;',
     '  for(int i=0;i<80;i++){h=map(ro+rd*t);if(h.x<.0025){hit=true;break;}t+=h.x*.92;if(t>tf)break;}',
@@ -215,7 +216,7 @@
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   var loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   var U = {};
-  ['uRes', 'uT', 'uIn', 'uP', 'uLogoOn', 'uQ', 'uAS', 'uM', 'uCP', 'uCF', 'uCR', 'uCU', 'uF', 'uLogo', 'uScr'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+  ['uRes', 'uT', 'uIn', 'uP', 'uLogoOn', 'uQ', 'uAS', 'uKP', 'uKR', 'uM', 'uCP', 'uCF', 'uCR', 'uCU', 'uF', 'uLogo', 'uScr'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
 
   function mkTex(unit) {
     var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -234,6 +235,16 @@
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); logoOn = 1; need = true;
   };
+  var AM = null, AW = 96, AH = 105;
+  im.addEventListener('load', function () {
+    try {
+      var c = document.createElement('canvas'); c.width = AW; c.height = AH; var x = c.getContext('2d'); x.drawImage(im, 0, 0, AW, AH);
+      var d = x.getImageData(0, 0, AW, AH).data, raw = new Uint8Array(AW * AH), i, j, a, b;
+      for (i = 0; i < AW * AH; i++) raw[i] = d[i * 4 + 3] > 100 ? 1 : 0;
+      AM = new Uint8Array(AW * AH);
+      for (j = 0; j < AH; j++) for (i = 0; i < AW; i++) { var on = 0; for (b = -5; b <= 5 && !on; b++) for (a = -5; a <= 5; a++) { var xx = i + a, yy = j + b; if (xx >= 0 && yy >= 0 && xx < AW && yy < AH && raw[yy * AW + xx]) { on = 1; break; } } AM[j * AW + i] = on; }
+    } catch (e) { AM = null; }
+  });
   im.src = 'assets/img/logo-512.webp';
 
   /* isi layar stik */
@@ -267,7 +278,24 @@
   function sstep(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
   function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (x * 6 - 15) + 10); }
 
-  var S = { p: 0, pT: 0, mx: 0, my: 0, mxT: 0, myT: 0, t: 0, intro: 0, q: 0.7, W: 0, H: 0, frozen: false, done: false, dest: 'home' };
+  /* dorongan logo: 3 gaya berbeda (kiri, kanan, tengah/belakang), lalu kembali ke posisi awal */
+  function dmp(t, k, w) { return Math.exp(-k * t) * Math.sin(w * t); }
+  function kickPose(type, t) {
+    var asp = S.W / S.H, kx = Math.min(1, 0.5 + asp * 0.5), P = [0, 0, 0], R = [0, 0, 0];
+    if (type < 0 || t > 2.6) return [P, R];
+    if (type === 0) {            /* kiri: terlempar ke kiri sambil memutar badan, mantul balik pelan */
+      var d = dmp(t, 3.4, 6.9) / 0.51;
+      P = [-2.0 * kx * d, 0.18 * d, -0.4 * d]; R = [0, 0.95 * d, 0.32 * d];
+    } else if (type === 1) {     /* kanan: ayunan bandul, goyang cepat berulang lalu tenang */
+      var d2 = dmp(t, 2.6, 11.9) / 0.73, sw = dmp(t, 2.0, 10.0) / 0.62;
+      P = [2.0 * kx * d2, 0.26 * Math.abs(Math.sin(10.0 * t)) * Math.exp(-2.6 * t), 0]; R = [0, -0.35 * d2, -0.95 * sw];
+    } else {                     /* tengah: ditonjok ke belakang sambil berputar satu putaran penuh, lalu melesat balik */
+      var d3 = dmp(t, 3.0, 6.28) / 0.53, u = Math.min(1, t / 1.05), spin = 6.2832 * (1 - Math.pow(1 - u, 3));
+      P = [0, 0.1 * d3, -2.9 * d3]; R = [0.7 * d3, spin, 0];
+    }
+    return [P, R];
+  }
+  var S = { p: 0, pT: 0, mx: 0, my: 0, mxT: 0, myT: 0, t: 0, intro: 0, q: 0.7, W: 0, H: 0, frozen: false, done: false, dest: 'home', kickType: -1, kickT: 9, kickIdx: 0, cam: null };
   var need = true;
   function resize() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2), r = cv.getBoundingClientRect();
@@ -289,6 +317,8 @@
     var up0 = norm([mix(0, 0, e), mix(1, 0, e), mix(0, -1, e)]);
     var fwd = norm(sub(tgt, pos));
     var right = norm(cross(fwd, up0)); var up = cross(right, fwd);
+    var kp = kickPose(S.kickType, S.kickT); gl.uniform3f(U.uKP, kp[0][0], kp[0][1], kp[0][2]); gl.uniform3f(U.uKR, kp[1][0], kp[1][1], kp[1][2]);
+    S.cam = { pos: pos, right: right, up: up, fwd: fwd, asp: asp, kp: kp[0] };
     gl.uniform2f(U.uRes, S.W, S.H); gl.uniform1f(U.uT, S.t); gl.uniform1f(U.uIn, S.intro); gl.uniform1f(U.uP, e);
     gl.uniform1f(U.uAS, Math.max(1, Math.atan(0.889 / 1.7) / Math.atan(asp * 0.5 / 1.7))); gl.uniform1f(U.uLogoOn, logoOn); gl.uniform1f(U.uQ, S.q); gl.uniform2f(U.uM, S.mx, S.my);
     gl.uniform3f(U.uCP, pos[0], pos[1], pos[2]); gl.uniform3f(U.uCF, fwd[0], fwd[1], fwd[2]);
@@ -313,6 +343,26 @@
   window.addEventListener('touchmove', function (ev) { if (ty == null) return; var y = ev.touches[0].clientY; lastIn = performance.now(); S.mxT = (ev.touches[0].clientX / window.innerWidth) * 2 - 1; S.myT = (y / window.innerHeight) * 2 - 1; anim = null; S.dest = 'home'; S.pT = Math.max(0, Math.min(1, S.pT + (ty - y) * 0.0026)); ty = y; ev.preventDefault(); }, { passive: false });
   window.addEventListener('touchend', function () { ty = null; if (S.pT > 0.35 && S.pT < 1) diveTo(1, 900); else if (S.pT <= 0.35 && S.pT > 0) diveTo(0, 500); }, { passive: true });
   window.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'touch') return; lastIn = performance.now(); S.mxT = (ev.clientX / window.innerWidth) * 2 - 1; S.myT = (ev.clientY / window.innerHeight) * 2 - 1; });
+  /* klik / tap di badan logo = dorongan (kiri -> kanan -> tengah -> ulang) */
+  function hitLogo(cx, cy) {
+    var cm = S.cam; if (!cm || !AM) return false;
+    var rc = cv.getBoundingClientRect(), uvx = ((cx - rc.left) / rc.width - 0.5) * cm.asp, uvy = 0.5 - (cy - rc.top) / rc.height;
+    var rd = [uvx * cm.right[0] + uvy * cm.up[0] + 1.7 * cm.fwd[0], uvx * cm.right[1] + uvy * cm.up[1] + 1.7 * cm.fwd[1], uvx * cm.right[2] + uvy * cm.up[2] + 1.7 * cm.fwd[2]];
+    var zc = cm.kp[2]; if (Math.abs(rd[2]) < 1e-5) return false;
+    var t = (zc - cm.pos[2]) / rd[2]; if (t <= 0) return false;
+    var hx = cm.pos[0] + rd[0] * t - cm.kp[0], hy = cm.pos[1] + rd[1] * t - (1.78 + Math.sin(S.t * 0.9) * 0.05 + cm.kp[1]);
+    var u = hx / 1.78 + 0.5, v = 0.5 - hy / 1.95; if (u < 0 || u > 1 || v < 0 || v > 1) return false;
+    return AM[Math.min(AH - 1, Math.floor(v * AH)) * AW + Math.min(AW - 1, Math.floor(u * AW))] === 1;
+  }
+  var pd = null;
+  window.addEventListener('pointerdown', function (ev) { if (ev.target.closest && ev.target.closest('.gc-pill, .gc-gate__scroll')) { pd = null; return; } pd = { x: ev.clientX, y: ev.clientY, t: performance.now() }; });
+  window.addEventListener('pointerup', function (ev) {
+    if (!pd || S.done || S.p > 0.04 || anim || S.dest === 'shop') { pd = null; return; }
+    var moved = Math.hypot(ev.clientX - pd.x, ev.clientY - pd.y), dtp = performance.now() - pd.t; pd = null;
+    if (moved > 10 || dtp > 600) return;
+    if (S.kickType >= 0 && S.kickT < 0.6) return;
+    if (hitLogo(ev.clientX, ev.clientY)) { S.kickType = S.kickIdx % 3; S.kickIdx++; S.kickT = 0; }
+  });
   /* HP: logo ikut miring saat jari menyentuh / HP dimiringkan (Android); kalau tidak ada gerakan, logo bergoyang pelan sendiri */
   window.addEventListener('deviceorientation', function (ev) { if (!coarse || ev.gamma == null || ev.beta == null) return; lastIn = performance.now(); S.mxT = Math.max(-1, Math.min(1, ev.gamma / 22)); S.myT = Math.max(-1, Math.min(1, (ev.beta - 50) / 25)); });
   var homeBtn = gate.querySelector('[data-gate="home"]'), shopBtn = gate.querySelector('[data-gate="shop"]');
@@ -326,6 +376,7 @@
     if (S.frozen) return;
     if (!document.body.contains(gate)) { return; }
     var dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (S.kickType >= 0) { S.kickT += dt * 0.6; if (S.kickT > 2.6) S.kickType = -1; }
     S.t += dt; S.intro = Math.min(1, (now - started) / 2200);
     if (anim) { var k = Math.min(1, (now - anim.t0) / anim.ms); S.pT = mix(anim.a, anim.v, k * k * (3 - 2 * k)); if (k >= 1) anim = null; }
     if (coarse && now - lastIn > 1500 && !anim) { S.mxT = 0.6 * Math.sin(S.t * 0.7); S.myT = 0.28 * Math.sin(S.t * 0.5 + 1); }
@@ -343,7 +394,7 @@
   intro.classList.add('gc-intro--3d');
   window.__gate = {
     S: S,
-    render: function (p, mx, my, t, intro01, q) { S.frozen = true; S.p = p; S.pT = p; S.mx = mx || 0; S.my = my || 0; S.t = t || 0; S.intro = intro01 == null ? 1 : intro01; if (q) S.q = q; draw(); },
+    render: function (p, mx, my, t, intro01, q, kt, ktime) { S.frozen = true; S.kickType = kt == null ? -1 : kt; S.kickT = ktime || 0; S.p = p; S.pT = p; S.mx = mx || 0; S.my = my || 0; S.t = t || 0; S.intro = intro01 == null ? 1 : intro01; if (q) S.q = q; draw(); },
     err: function () { return window.__gateErr || null; }
   };
   requestAnimationFrame(frame);
