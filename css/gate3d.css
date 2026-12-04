@@ -1,0 +1,45 @@
+/* Revisi 165 - Opening 3D (stik + logo emas) dan tombol pill bergerak */
+.gc-gate { display: none; }
+.gc-intro.gc-intro--3d .gc-gate { display: block; position: absolute; inset: 0; z-index: 3; background: #050403; }
+.gc-intro.gc-intro--3d { background: #050403; }
+.gc-intro.gc-intro--3d > :not(.gc-gate) { display: none !important; }
+.gc-gate__cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gc-gate__ui { position: absolute; inset: 0; pointer-events: none; font-family: 'Manrope', system-ui, sans-serif; color: #F3EEE4; opacity: calc(1 - var(--gp, 0) * 2.2); }
+.gc-gate__ui > * { pointer-events: auto; }
+.gc-gate__top { position: absolute; top: 18px; left: 22px; right: 22px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.gc-gate__brand { font: 800 .82rem 'Oxanium', 'Manrope', sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+.gc-gate__brand b { color: #E8C27A; font-weight: 800; }
+.gc-gate__badge { display: inline-flex; align-items: center; gap: 8px; font-size: .74rem; font-weight: 600; color: rgba(243, 238, 228, .8); padding: 6px 12px; border-radius: 999px; background: rgba(20, 16, 10, .55); border: 1px solid rgba(232, 194, 122, .25); backdrop-filter: blur(6px); }
+.gc-gate__badge i { width: 7px; height: 7px; border-radius: 50%; background: #E8C27A; box-shadow: 0 0 8px #E8C27A; animation: gcg-blink 1.8s ease-in-out infinite; }
+@keyframes gcg-blink { 50% { opacity: .35; } }
+.gc-gate__bl { position: absolute; left: 22px; bottom: 26px; max-width: min(46vw, 380px); pointer-events: none; animation: gcg-up .9s .5s both; }
+.gc-gate__bl p { margin: 0; }
+.gc-gate__k { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: #E8C27A; font-weight: 700; margin-bottom: 8px !important; }
+.gc-gate__t { font-size: clamp(.95rem, 1.6vw, 1.15rem); line-height: 1.35; color: rgba(243, 238, 228, .9); font-weight: 600; }
+.gc-gate__br { position: absolute; right: 22px; bottom: 22px; display: flex; gap: 10px; animation: gcg-up .9s .7s both; }
+.gc-gate__scroll { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(243, 238, 228, .65); background: none; border: 0; cursor: pointer; padding: 4px 8px; font-family: inherit; animation: gcg-up .9s .9s both; }
+.gc-gate__scroll::after { content: ""; display: block; width: 1px; height: 18px; margin: 6px auto 0; background: linear-gradient(#E8C27A, transparent); animation: gcg-line 1.6s ease-in-out infinite; }
+@keyframes gcg-line { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+@keyframes gcg-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.gc-gate__scroll { animation-name: gcg-fade; } @keyframes gcg-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* tombol pill: bisa bergerak (magnet + kenyal), warna mengisi dari arah kursor */
+.gc-pill { position: relative; overflow: hidden; isolation: isolate; border: 1px solid transparent; border-radius: 999px; padding: 0 22px; height: 44px; display: inline-flex; align-items: center; justify-content: center; font: 700 .92rem 'Manrope', system-ui, sans-serif; cursor: pointer; will-change: transform; -webkit-tap-highlight-color: transparent; user-select: none; }
+.gc-pill__tx { position: relative; z-index: 2; display: inline-block; will-change: transform; white-space: nowrap; }
+.gc-pill__fill { position: absolute; z-index: 1; left: var(--fx, 50%); top: var(--fy, 50%); width: 280px; height: 280px; margin: -140px 0 0 -140px; border-radius: 50%; transform: scale(0); transition: transform .5s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
+.gc-pill.is-hover .gc-pill__fill { transform: scale(1); }
+.gc-pill--solid { background: #E8C27A; color: #1a1206; box-shadow: 0 6px 24px rgba(232, 194, 122, .28); }
+.gc-pill--solid .gc-pill__fill { background: #FFF0C4; }
+.gc-pill--ghost { background: rgba(14, 11, 7, .72); color: #F3EEE4; border-color: rgba(243, 238, 228, .28); backdrop-filter: blur(6px); transition: border-color .3s ease, color .3s ease; }
+.gc-pill--ghost .gc-pill__fill { background: #E8C27A; }
+.gc-pill--ghost.is-hover { color: #1a1206; border-color: #E8C27A; }
+.gc-pill:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (max-width: 640px) {
+  .gc-gate__top { top: 14px; left: 16px; right: 16px; }
+  .gc-gate__badge { display: none; }
+  .gc-gate__bl { left: 16px; right: 16px; bottom: 96px; max-width: none; }
+  .gc-gate__br { left: 16px; right: 16px; bottom: 30px; justify-content: center; }
+  .gc-pill { height: 46px; padding: 0 26px; flex: 1 1 0; max-width: 170px; }
+  .gc-gate__scroll { bottom: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .gc-pill__fill { transition: none; } }
