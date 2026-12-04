@@ -58,7 +58,7 @@ button.gm-card:hover .gm-go i { transform: translateX(4px); }
 .ch__pc { position: relative; z-index: 1; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", "Arial Unicode MS", sans-serif; font-size: var(--cs, 40px); line-height: 1; pointer-events: none; }
 .ch__pc.is-w { color: var(--wf); -webkit-text-stroke: 1.5px var(--ws); paint-order: stroke fill; text-shadow: 0 2px 3px rgba(0, 0, 0, .6); }
 .ch__pc.is-b { color: var(--bf); -webkit-text-stroke: 1.3px var(--bs); paint-order: stroke fill; text-shadow: 0 2px 3px rgba(0, 0, 0, .6); }
-.ch__overlay { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 18px; background: rgba(8, 7, 5, .95); }
+.ch__overlay { position: absolute; z-index: 5; inset: 0; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 18px; background: rgba(8, 7, 5, .95); }
 .ch__overlay[hidden], .ch__promo[hidden] { display: none; }
 .ch__label { margin: 4px 0 0; color: var(--muted); font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .ch__opts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
@@ -67,12 +67,12 @@ button.gm-card:hover .gm-go i { transform: translateX(4px); }
 .ch__opt.is-on { background: var(--gold); color: #1a1206; border-color: var(--gold); }
 .ch__opt:disabled { opacity: .4; cursor: default; }
 .ch__overlay .signup__btn { margin-top: 8px; }
-.ch__promo { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 10px; padding: 20px; background: rgba(8, 7, 5, .88); }
+.ch__promo { position: absolute; z-index: 6; inset: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 10px; padding: 20px; background: rgba(8, 7, 5, .88); }
 .ch__promo p { flex-basis: 100%; margin: 0 0 4px; color: var(--gold); font-weight: 700; }
 .ch__promo button { width: 66px; height: 66px; border-radius: 14px; background: #3a2d15; border: 1px solid rgba(255, 220, 160, .4); cursor: pointer; }
 .ch__promo .ch__pc { font-size: 42px; }
 .ch__bar { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
-@media (max-width: 520px) { .ch__label { font-size: .72rem; } .ch__opt { padding: 8px 14px; font-size: .88rem; } }
+@media (max-width: 520px) { .ch__overlay { gap: 8px; padding: 14px 14px 20px; } .ch__overlay .signup__btn { margin-top: 10px; padding: 12px 30px; font-size: .95rem; } .ch__label { font-size: .72rem; } .ch__opt { padding: 8px 14px; font-size: .88rem; } }
 
 /* Pilihan tema papan catur */
 .ch__themes { margin-top: 18px; }
