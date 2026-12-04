@@ -41,9 +41,9 @@ html.gc-3d .gc-intro .gc-gate { display: block; position: absolute; inset: 0; z-
 @media (max-width: 640px) {
   .gc-gate__top { top: 14px; left: 16px; right: 16px; }
   .gc-gate__badge { display: none; }
-  .gc-gate__bl { left: 16px; right: 16px; bottom: 96px; max-width: none; }
-  .gc-gate__br { left: 16px; right: 16px; bottom: 30px; justify-content: center; }
+  .gc-gate__bl { left: 16px; right: 16px; bottom: 132px; max-width: none; }
+  .gc-gate__br { left: 16px; right: 16px; bottom: 64px; justify-content: center; }
   .gc-pill { height: 46px; padding: 0 26px; flex: 1 1 0; max-width: 170px; }
-  .gc-gate__scroll { bottom: 4px; }
+  .gc-gate__scroll { bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .gc-pill__fill { transition: none; } }
