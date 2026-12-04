@@ -57,7 +57,8 @@
   /* ---------- WebGL ---------- */
   var gl = null;
   try { gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' }) || cv.getContext('experimental-webgl'); } catch (e) {}
-  if (!gl) return;
+  function bail() { root.classList.remove('gc-3d'); }   /* gagal -> opening lama tampil lagi */
+  if (!gl) { bail(); return; }
 
   var hp = gl.getShaderPrecisionFormat && gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
   var PREC = (hp && hp.precision > 0) ? 'highp' : 'mediump';
@@ -206,9 +207,9 @@
     return s;
   }
   var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
-  if (!vs || !fs) return;
+  if (!vs || !fs) { bail(); return; }
   var prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { window.__gateErr = gl.getProgramInfoLog(prog); return; }
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { window.__gateErr = gl.getProgramInfoLog(prog); bail(); return; }
   gl.useProgram(prog);
   var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
