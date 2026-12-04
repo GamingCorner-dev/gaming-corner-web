@@ -66,19 +66,19 @@
   var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   var FS = [
     'precision ' + PREC + ' float;',
-    'uniform vec2 uRes;uniform float uT,uIn,uP,uLogoOn,uQ;uniform vec2 uM;',
+    'uniform vec2 uRes;uniform float uT,uIn,uP,uLogoOn,uQ,uAS;uniform vec2 uM;',
     'uniform vec3 uCP,uCF,uCR,uCU;uniform float uF;',
     'uniform sampler2D uLogo,uScr;',
     'const vec3 GOLD=vec3(1.,.80,.42);',
     /* pilar cahaya (juga dipantulkan di stik dan meja) */
     'vec3 env(vec3 d){',
-    ' float a=atan(d.x,-d.z);float s=0.;',
+    ' float a=atan(d.x,-d.z)*uAS;float s=0.;',
     ' s+=exp(-pow((a+.40)/.085,2.))*1.7*(.9+.1*sin(uT*.8));',
     ' s+=exp(-pow((a+.21)/.028,2.))*.95;',
     ' s+=exp(-pow((a-.32)/.035,2.))*1.25*(.9+.1*sin(uT*.6+2.));',
     ' s+=exp(-pow((a-.50)/.07,2.))*.55;',
     ' s+=exp(-pow((a+.25)/.5,2.))*.10;',
-    ' s*=uIn;',
+    ' s*=uIn/(1.+.12*(uAS-1.));',
     ' float v=smoothstep(-.9,.15,d.y);',
     ' return vec3(.018,.016,.013)+s*GOLD*(.35+.65*v);',
     '}',
@@ -215,7 +215,7 @@
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   var loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   var U = {};
-  ['uRes', 'uT', 'uIn', 'uP', 'uLogoOn', 'uQ', 'uM', 'uCP', 'uCF', 'uCR', 'uCU', 'uF', 'uLogo', 'uScr'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+  ['uRes', 'uT', 'uIn', 'uP', 'uLogoOn', 'uQ', 'uAS', 'uM', 'uCP', 'uCF', 'uCR', 'uCU', 'uF', 'uLogo', 'uScr'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
 
   function mkTex(unit) {
     var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -280,7 +280,7 @@
     resize();
     var asp = S.W / S.H, e = ease(S.p);
     var yaw = S.mx * 0.2 * (1 - e), pit = 0.52 + S.my * 0.05 * (1 - e);
-    var D0 = Math.max(8.6, 10.6 / asp);
+    var D0 = Math.max(8.6, 9.8 / asp);
     var t0 = [0, 1.0, 0.1];
     var p0 = [t0[0] + D0 * Math.sin(yaw) * Math.cos(pit), t0[1] + D0 * Math.sin(pit), t0[2] + D0 * Math.cos(yaw) * Math.cos(pit)];
     var p1 = [0, 0.52 + Math.max(1.95, 1.3 / asp), -0.12 + 0.0001], t1 = [0, 0.52, -0.12];
@@ -290,7 +290,7 @@
     var fwd = norm(sub(tgt, pos));
     var right = norm(cross(fwd, up0)); var up = cross(right, fwd);
     gl.uniform2f(U.uRes, S.W, S.H); gl.uniform1f(U.uT, S.t); gl.uniform1f(U.uIn, S.intro); gl.uniform1f(U.uP, e);
-    gl.uniform1f(U.uLogoOn, logoOn); gl.uniform1f(U.uQ, S.q); gl.uniform2f(U.uM, S.mx, S.my);
+    gl.uniform1f(U.uAS, Math.max(1, Math.atan(0.889 / 1.7) / Math.atan(asp * 0.5 / 1.7))); gl.uniform1f(U.uLogoOn, logoOn); gl.uniform1f(U.uQ, S.q); gl.uniform2f(U.uM, S.mx, S.my);
     gl.uniform3f(U.uCP, pos[0], pos[1], pos[2]); gl.uniform3f(U.uCF, fwd[0], fwd[1], fwd[2]);
     gl.uniform3f(U.uCR, right[0], right[1], right[2]); gl.uniform3f(U.uCU, up[0], up[1], up[2]); gl.uniform1f(U.uF, 1.7);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -308,12 +308,14 @@
   var anim = null;
   function diveTo(v, ms) { var a = S.pT, t0 = performance.now(); anim = { a: a, v: v, t0: t0, ms: ms }; }
   window.addEventListener('wheel', function (ev) { if (!document.body.contains(gate)) return; anim = null; S.pT = Math.max(0, Math.min(1, S.pT + ev.deltaY * 0.0011)); ev.preventDefault(); }, { passive: false });
-  var ty = null;
-  window.addEventListener('touchstart', function (ev) { if (ev.target.closest && ev.target.closest('.gc-pill')) return; ty = ev.touches[0].clientY; }, { passive: true });
-  window.addEventListener('touchmove', function (ev) { if (ty == null) return; var y = ev.touches[0].clientY; anim = null; S.pT = Math.max(0, Math.min(1, S.pT + (ty - y) * 0.0026)); ty = y; ev.preventDefault(); }, { passive: false });
+  var coarse = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches), lastIn = performance.now(), ty = null;
+  window.addEventListener('touchstart', function (ev) { if (ev.target.closest && ev.target.closest('.gc-pill')) return; ty = ev.touches[0].clientY; lastIn = performance.now(); S.mxT = (ev.touches[0].clientX / window.innerWidth) * 2 - 1; S.myT = (ev.touches[0].clientY / window.innerHeight) * 2 - 1; }, { passive: true });
+  window.addEventListener('touchmove', function (ev) { if (ty == null) return; var y = ev.touches[0].clientY; lastIn = performance.now(); S.mxT = (ev.touches[0].clientX / window.innerWidth) * 2 - 1; S.myT = (y / window.innerHeight) * 2 - 1; anim = null; S.pT = Math.max(0, Math.min(1, S.pT + (ty - y) * 0.0026)); ty = y; ev.preventDefault(); }, { passive: false });
   window.addEventListener('touchend', function () { ty = null; if (S.pT > 0.35 && S.pT < 1) diveTo(1, 900); else if (S.pT <= 0.35 && S.pT > 0) diveTo(0, 500); }, { passive: true });
-  window.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'touch') return; S.mxT = (ev.clientX / window.innerWidth) * 2 - 1; S.myT = (ev.clientY / window.innerHeight) * 2 - 1; });
+  window.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'touch') return; lastIn = performance.now(); S.mxT = (ev.clientX / window.innerWidth) * 2 - 1; S.myT = (ev.clientY / window.innerHeight) * 2 - 1; });
   window.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowDown' || ev.key === 'PageDown' || ev.key === ' ') { diveTo(1, 1700); ev.preventDefault(); } else if (ev.key === 'ArrowUp') { diveTo(0, 900); } });
+  /* HP: logo ikut miring saat jari menyentuh / HP dimiringkan (Android); kalau tidak ada gerakan, logo bergoyang pelan sendiri */
+  window.addEventListener('deviceorientation', function (ev) { if (!coarse || ev.gamma == null || ev.beta == null) return; lastIn = performance.now(); S.mxT = Math.max(-1, Math.min(1, ev.gamma / 22)); S.myT = Math.max(-1, Math.min(1, (ev.beta - 50) / 25)); });
   var homeBtn = gate.querySelector('[data-gate="home"]'), shopBtn = gate.querySelector('[data-gate="shop"]');
   if (homeBtn) homeBtn.addEventListener('click', function () { diveTo(1, 1800); });
   if (shopBtn) shopBtn.addEventListener('click', function () { var b = intro.querySelector('.gc-intro__shopbtn'); if (b) b.click(); });
@@ -327,6 +329,7 @@
     var dt = Math.min(0.1, (now - last) / 1000); last = now;
     S.t += dt; S.intro = Math.min(1, (now - started) / 2200);
     if (anim) { var k = Math.min(1, (now - anim.t0) / anim.ms); S.pT = mix(anim.a, anim.v, k * k * (3 - 2 * k)); if (k >= 1) anim = null; }
+    if (coarse && now - lastIn > 1500 && !anim) { S.mxT = 0.6 * Math.sin(S.t * 0.7); S.myT = 0.28 * Math.sin(S.t * 0.5 + 1); }
     S.p += (S.pT - S.p) * Math.min(1, dt * 7);
     S.mx += (S.mxT - S.mx) * Math.min(1, dt * 3); S.my += (S.myT - S.my) * Math.min(1, dt * 3);
     draw();
