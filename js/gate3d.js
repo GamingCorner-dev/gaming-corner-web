@@ -64,6 +64,11 @@
   var PREC = (hp && hp.precision > 0) ? 'highp' : 'mediump';
 
   var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  /* warna badan stik (supaya beda dari latar): putih mutiara */
+  var PV = 'A';
+  var PADBASE = PV === 'A' ? 'vec3(.80,.78,.76)' : 'vec3(.07,.11,.33)';
+  var PADRIM = PV === 'A' ? 'vec3(.55,.45,1.)' : 'vec3(.45,.65,1.)';
+  var PADKEY = PV === 'A' ? '.95' : '1.5';
   var FS = [
     'precision ' + PREC + ' float;',
     'uniform vec2 uRes;uniform float uT,uIn,uP,uLogoOn,uQ,uAS;uniform vec2 uM;uniform vec3 uKP,uKR;',
@@ -136,12 +141,13 @@
     ' return c;}',
     'vec3 pad(vec3 p,vec3 rd,vec2 h,vec3 logoPos){',
     ' vec3 n=nrm(p);',
-    ' vec3 base=h.y<.5?vec3(.07,.066,.062):(h.y<1.5?vec3(.028,.028,.03):(h.y<2.5?vec3(.78,.62,.30):vec3(.95,.74,.34)));',
+    ' vec3 base=h.y<.5?'+PADBASE+':(h.y<1.5?vec3(.028,.028,.03):(h.y<2.5?vec3(.78,.62,.30):vec3(.95,.74,.34)));',
     ' vec3 L=normalize(vec3(-.45,.85,.55));float df=max(dot(n,L),0.);',
     ' vec3 R=reflect(rd,n);float fr=pow(1.-max(dot(n,-rd),0.),3.);',
     ' float gls=h.y<.5?1.:.7;',
     ' vec3 sp=env(R)*(.12+.65*fr)*gls;',
     ' vec3 c=base*(.30+.85*df)+sp;',
+    ' if(h.y<.5){c=base*(.34+'+PADKEY+'*df)+sp*1.5+'+PADRIM+'*fr*.85*uIn+GOLD*.06*pow(1.-n.y,2.)*uIn;}',
     ' float ao=clamp(map(p+n*.14).x/.14,0.,1.);c*=.5+.5*ao;',
     ' c+=GOLD*.10*max(n.y,0.)*exp(-length(p.xz)*.55)*uIn;',
     ' if(h.y<.5&&n.y>.92){',
