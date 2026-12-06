@@ -71,7 +71,7 @@
   var PADKEY = PV === 'A' ? '.95' : '1.5';
   var FS = [
     'precision ' + PREC + ' float;',
-    'uniform vec2 uRes;uniform float uT,uIn,uP,uLogoOn,uQ,uAS;uniform vec2 uM;uniform vec3 uKP,uKR;',
+    'uniform vec2 uRes;uniform float uT,uIn,uP,uLogoOn,uQ,uAS;uniform vec2 uM;uniform vec3 uKP,uKR;uniform vec2 uSh;',
     'uniform vec3 uCP,uCF,uCR,uCU;uniform float uF;',
     'uniform sampler2D uLogo,uScr;',
     'const vec3 GOLD=vec3(1.,.80,.42);',
@@ -178,6 +178,23 @@
     ' }',
     ' return c;}',
     /* logo emas: dibuat dari beberapa lapis bidang (jadi tebal) */
+    'vec3 lshade(float fk,vec2 uv,vec4 tx,vec3 rd,mat3 Rm){',
+    ' vec3 col;',
+    ' if(fk<.5){',
+    '  float e=0.;vec2 px=vec2(.012,.012);',
+    '  e+=1.-texture2D(uLogo,uv+vec2(px.x,0.)).a;e+=1.-texture2D(uLogo,uv-vec2(px.x,0.)).a;',
+    '  e+=1.-texture2D(uLogo,uv+vec2(0.,px.y)).a;e+=1.-texture2D(uLogo,uv-vec2(0.,px.y)).a;',
+    '  float band=smoothstep(.0,.22,fract(uv.x*.9+uv.y*.55-uT*.12)) * (1.-smoothstep(.22,.4,fract(uv.x*.9+uv.y*.55-uT*.12)));',
+    '  col=tx.rgb*(.9+.35*band)+GOLD*.5*band*band;',
+    '  col+=vec3(1.,.92,.7)*e*.22;',
+    '  vec3 nn=normalize(vec3(0.,0.,1.));vec3 rf=reflect(rd,normalize(mat3(Rm[0],Rm[1],Rm[2])*nn));',
+    '  col+=env(rf)*.10;',
+    ' } else {',
+    '  float f=fk/13.;col=mix(vec3(.62,.42,.14),vec3(.16,.09,.02),f);',
+    '  col*=.7+.6*smoothstep(.0,.6,uv.x)*.5;',
+    '  col+=env(reflect(rd,normalize(Rm*vec3(sign(uv.x-.5),0.,0.))))*.06;',
+    ' }',
+    ' return col;}',
     'vec4 logo(vec3 ro,vec3 rd,vec3 C,out float tL){',
     ' tL=1e9;if(uLogoOn<.5)return vec4(0.);',
     ' float ay=uM.x*.5+sin(uT*.55)*.13+uKR.y,ax=-uM.y*.22+sin(uT*.43)*.03+uKR.x,az=uKR.z;',
@@ -188,6 +205,7 @@
     ' mat3 Rm=Ry*Rx*Rz;mat3 Ri=mat3(Rm[0][0],Rm[1][0],Rm[2][0],Rm[0][1],Rm[1][1],Rm[2][1],Rm[0][2],Rm[1][2],Rm[2][2]);',
     ' vec3 o=Ri*(ro-C),d=Ri*rd;',
     ' float W=1.78,H=1.95,TH=.26;',
+    ' if(uSh.x<0.){',
     ' if(abs(d.z)<1e-4)return vec4(0.);',
     ' for(int k=0;k<14;k++){',
     '  float fk=float(k);float z=TH*.5-fk*(TH/13.);',
@@ -195,23 +213,36 @@
     '  vec3 q=o+d*t;vec2 uv=vec2(q.x/W+.5,.5-q.y/H);',
     '  if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)continue;',
     '  vec4 tx=texture2D(uLogo,uv);if(tx.a<.5)continue;',
-    '  tL=t;vec3 col;',
-    '  if(k==0){',
-    '   float e=0.;vec2 px=vec2(.012,.012);',
-    '   e+=1.-texture2D(uLogo,uv+vec2(px.x,0.)).a;e+=1.-texture2D(uLogo,uv-vec2(px.x,0.)).a;',
-    '   e+=1.-texture2D(uLogo,uv+vec2(0.,px.y)).a;e+=1.-texture2D(uLogo,uv-vec2(0.,px.y)).a;',
-    '   float band=smoothstep(.0,.22,fract(uv.x*.9+uv.y*.55-uT*.12)) * (1.-smoothstep(.22,.4,fract(uv.x*.9+uv.y*.55-uT*.12)));',
-    '   col=tx.rgb*(.9+.35*band)+GOLD*.5*band*band;',
-    '   col+=vec3(1.,.92,.7)*e*.22;',
-    '   vec3 nn=normalize(vec3(0.,0.,1.));vec3 rf=reflect(rd,normalize(mat3(Rm[0],Rm[1],Rm[2])*nn));',
-    '   col+=env(rf)*.10;',
-    '  } else {',
-    '   float f=fk/13.;col=mix(vec3(.62,.42,.14),vec3(.16,.09,.02),f);',
-    '   col*=.7+.6*smoothstep(.0,.6,uv.x)*.5;',
-    '   col+=env(reflect(rd,normalize(Rm*vec3(sign(uv.x-.5),0.,0.))))*.06;',
-    '  }',
-    '  return vec4(col,1.);',
+    '  tL=t;return vec4(lshade(fk,uv,tx,rd,Rm),1.);',
     ' }',
+    ' return vec4(0.);}',
+    /* logo pecah jadi 16 kepingan puzzle (4x4): menyebar kiri/kanan/belakang lalu menyatu lagi */
+    ' float bestT=1e9;vec3 bestC=vec3(0.);',
+    ' for(int i=0;i<16;i++){',
+    '  float fi=float(i);float gx=mod(fi,4.),gy=floor(fi/4.);',
+    '  vec3 ctr=vec3(((gx+.5)/4.-.5)*W,(.5-(gy+.5)/4.)*H,0.);',
+    '  vec2 hh=vec2(hs(vec2(fi,1.7)),hs(vec2(fi,4.1)));float h3=hs(vec2(fi,7.3)),h4=hs(vec2(fi,2.9)),h5=hs(vec2(fi,6.1));',
+    '  float p1=clamp((uSh.x-hh.x*.25)/.7,0.,1.);p1=1.-pow(1.-p1,3.);',
+    '  float p2=clamp((uSh.x-1.35-hh.y*.35)/.9,0.,1.);p2=p2*p2*(3.-2.*p2);',
+    '  float e=p1*(1.-p2);',
+    '  vec3 off=e*vec3(((gx-1.5)/1.5*2.4+(hh.y-.5)*1.6)*uSh.y,(1.5-gy)/1.5*.5+(h3-.5)*.8,-(.5+h4*1.6));',
+    '  float ang=e*(h5-.5)*6.;float cA=cos(ang),sA=-sin(ang);',
+    '  vec3 ax=normalize(vec3(h3-.5,h4-.5,h5-.2)+vec3(.001));',
+    '  mat3 Rq=mat3(cA)+sA*mat3(0.,ax.z,-ax.y,-ax.z,0.,ax.x,ax.y,-ax.x,0.)+(1.-cA)*mat3(ax.x*ax,ax.y*ax,ax.z*ax);',
+    '  vec3 o2=ctr+Rq*(o-ctr-off),d2=Rq*d;',
+    '  if(abs(d2.z)<1e-4)continue;',
+    '  float tc=dot(ctr-o2,d2);vec3 dv=o2+d2*tc-ctr;if(dot(dv,dv)>.26)continue;',
+    '  for(int k=0;k<14;k++){',
+    '   float fk=float(k);float z=TH*.5-fk*(TH/13.);',
+    '   float t=(z-o2.z)/d2.z;if(t<=0.||t>=bestT)continue;',
+    '   vec3 q=o2+d2*t;vec2 uv=vec2(q.x/W+.5,.5-q.y/H);',
+    '   if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)continue;',
+    '   if(floor(uv.x*4.)!=gx||floor(uv.y*4.)!=gy)continue;',
+    '   vec4 tx=texture2D(uLogo,uv);if(tx.a<.5)continue;',
+    '   bestT=t;bestC=lshade(fk,uv,tx,rd,Rm);',
+    '  }',
+    ' }',
+    ' if(bestT<1e8){tL=bestT;return vec4(bestC,1.);}',
     ' return vec4(0.);}',
     'void main(){',
     ' vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;',
@@ -253,7 +284,7 @@
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   var loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   var U = {};
-  ['uRes', 'uT', 'uIn', 'uP', 'uLogoOn', 'uQ', 'uAS', 'uKP', 'uKR', 'uM', 'uCP', 'uCF', 'uCR', 'uCU', 'uF', 'uLogo', 'uScr'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+  ['uRes', 'uT', 'uIn', 'uP', 'uLogoOn', 'uQ', 'uAS', 'uKP', 'uKR', 'uSh', 'uM', 'uCP', 'uCF', 'uCR', 'uCU', 'uF', 'uLogo', 'uScr'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
 
   function mkTex(unit) {
     var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -328,6 +359,7 @@
   function kickPose(type, t) {
     var asp = S.W / S.H, kx = Math.min(1, 0.5 + asp * 0.5), P = [0, 0, 0], R = [0, 0, 0];
     if (type < 0 || t > 2.6) return [P, R];
+    if (type === 3) return [P, R];
     if (type === 0) {            /* kiri: terlempar ke kiri sambil memutar badan, mantul balik pelan */
       var d = dmp(t, 3.4, 6.9) / 0.51;
       P = [-2.0 * kx * d, 0.18 * d, -0.4 * d]; R = [0, 0.95 * d, 0.32 * d];
@@ -363,6 +395,7 @@
     var fwd = norm(sub(tgt, pos));
     var right = norm(cross(fwd, up0)); var up = cross(right, fwd);
     var kp = kickPose(S.kickType, S.kickT); gl.uniform3f(U.uKP, kp[0][0], kp[0][1], kp[0][2]); gl.uniform3f(U.uKR, kp[1][0], kp[1][1], kp[1][2]);
+    gl.uniform2f(U.uSh, S.kickType === 3 ? S.kickT : -1, Math.min(1, 0.45 + (S.W / S.H) * 0.55));
     S.cam = { pos: pos, right: right, up: up, fwd: fwd, asp: asp, kp: kp[0] };
     gl.uniform2f(U.uRes, S.W, S.H); gl.uniform1f(U.uT, S.t); gl.uniform1f(U.uIn, S.intro); gl.uniform1f(U.uP, e);
     gl.uniform1f(U.uAS, Math.max(1, Math.atan(0.889 / 1.7) / Math.atan(asp * 0.5 / 1.7))); gl.uniform1f(U.uLogoOn, logoOn); gl.uniform1f(U.uQ, S.q); gl.uniform2f(U.uM, S.mx, S.my);
@@ -405,8 +438,8 @@
     if (!pd || S.done || S.p > 0.04 || anim || S.dest === 'shop') { pd = null; return; }
     var moved = Math.hypot(ev.clientX - pd.x, ev.clientY - pd.y), dtp = performance.now() - pd.t; pd = null;
     if (moved > 10 || dtp > 600) return;
-    if (S.kickType >= 0 && S.kickT < 0.6) return;
-    if (hitLogo(ev.clientX, ev.clientY)) { S.kickType = S.kickIdx % 3; S.kickIdx++; S.kickT = 0; }
+    if (S.kickType >= 0 && (S.kickT < 0.6 || S.kickType === 3)) return;
+    if (hitLogo(ev.clientX, ev.clientY)) { S.kickType = S.kickIdx % 4; S.kickIdx++; S.kickT = 0; }
   });
   /* HP: logo ikut miring saat jari menyentuh / HP dimiringkan (Android); kalau tidak ada gerakan, logo bergoyang pelan sendiri */
   window.addEventListener('deviceorientation', function (ev) { if (!coarse || ev.gamma == null || ev.beta == null) return; lastIn = performance.now(); S.mxT = Math.max(-1, Math.min(1, ev.gamma / 22)); S.myT = Math.max(-1, Math.min(1, (ev.beta - 50) / 25)); });
