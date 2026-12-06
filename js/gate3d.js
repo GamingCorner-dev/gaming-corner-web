@@ -111,6 +111,25 @@
     'vec3 nrm(vec3 p){vec2 e=vec2(.0025,-.0025);return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}',
     'float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
     /* langit galaxy: kabut ungu/biru/putih lembut + bintang putih berkelip */
+    'vec3 meteor(float a,float b,float per,float sd,float bo,float bj){',
+    ' float ks=floor(uT/per),ph=uT-ks*per;',
+    ' float on=step(.35,hs(vec2(ks,3.7+sd)));',
+    ' vec2 s0=vec2((hs(vec2(ks,1.3+sd))-.5)*.6,uCF.y+bo-hs(vec2(ks,9.1+sd))*bj);',
+    ' float sg=hs(vec2(ks,5.5+sd))<.5?-1.:1.;vec2 dr=normalize(vec2(sg*.9,-.4));',
+    ' vec2 v=vec2(a,b)-(s0+dr*ph*.42);',
+    ' float al=dot(v,-dr),pp=dot(v,vec2(-dr.y,dr.x));',
+    ' float tail=step(0.,al)*exp(-al*11.)*exp(-abs(pp)*260.)*smoothstep(.0,.12,ph)*smoothstep(1.3,.8,ph);',
+    ' float head=exp(-length(v)*150.)*smoothstep(.0,.08,ph)*smoothstep(1.3,.9,ph);',
+    ' return on*(tail*vec3(.8,.85,1.)*1.6+head*vec3(1.,.95,.8)*2.4);}',
+    'vec3 spiral(vec3 d,vec3 c,float sz,float rot,float tilt,vec3 tint){',
+    ' float cd=dot(d,c);if(cd<.9)return vec3(0.);',
+    ' vec3 u=normalize(cross(c,vec3(0.,1.,.001)));vec3 v=cross(c,u);',
+    ' vec2 q=vec2(dot(d,u),dot(d,v))/sz;',
+    ' float cr=cos(rot),sr=sin(rot);q=vec2(cr*q.x-sr*q.y,sr*q.x+cr*q.y);q.y/=tilt;',
+    ' float r=length(q)+1e-3,th=atan(q.y,q.x);',
+    ' float arm=pow(.5+.5*cos(2.*th-5.*log(r*3.+.6)+uT*.02),2.5);',
+    ' float m=exp(-r*2.4)*(.25+.95*arm)+exp(-r*r*40.)*1.6;',
+    ' return 1.5*m*mix(tint,vec3(1.,.92,.75),exp(-r*5.))*smoothstep(.9,.96,cd);}',
     'vec3 galaxy(vec3 d){',
     ' float a=atan(d.x,-d.z)*uAS,b=d.y;vec2 p=vec2(a*3.2,b*3.2);',
     ' vec3 PL=vec3(.66,.50,1.),PD=vec3(.24,.08,.52),BL=vec3(.36,.72,1.),BD=vec3(.05,.13,.52),WH=vec3(.92,.94,1.);',
@@ -118,25 +137,24 @@
     ' float w=.5+.5*sin(p.x*.85+p.y*1.7+uT*.045+sin(p.y*2.1-uT*.06)*1.2);',
     ' vec3 nc=w<.34?mix(PD,BD,w/.34):(w<.67?mix(BD,PL,(w-.34)/.33):mix(PL,BL,(w-.67)/.33));',
     ' float n=(sin(p.x*1.6+uT*.07+sin(p.y*2.3-uT*.05)*1.5)*.5+.5)*(sin(p.y*2.0-p.x*.8+uT*.05+1.7)*.5+.5);n=smoothstep(.10,.80,n);',
-    ' float vy=smoothstep(-.55,-.18,d.y);',
-    ' vec3 g=nc*(.30+n*(.80+.45*vy))*(.55+.45*vy);',
-    ' g+=WH*pow(n,3.)*.20*vy;',
-    ' g+=mix(BD,BL,.5+.5*sin(p.x*.6+uT*.05))*.30*smoothstep(.22,.0,abs(d.y+.34));',
+    ' float vy=.55+.45*smoothstep(-1.,-.18,d.y);',
+    ' float pole=1.-.85*smoothstep(.5,.92,-d.y);',
+    ' vec3 g=nc*(.30+n*(.80+.45*vy))*(.55+.45*vy)*pole;',
+    ' g+=WH*pow(n,3.)*.20*vy*pole;',
+    ' g+=mix(BD,BL,.5+.5*sin(p.x*.6+uT*.05))*.16*smoothstep(.22,.0,abs(d.y+.34));',
     /* bintang */
-    ' vec2 sp=vec2(a,b)*95.;vec2 id=floor(sp),f=fract(sp)-.5;float h=hs(id);',
-    ' float st=step(.95,h)*smoothstep(.3,0.,length(f-(vec2(hs(id+3.1),hs(id+7.7))-.5)*.5));',
+    ' vec3 p3=d*85.;vec3 id3=floor(p3),f3=fract(p3)-.5;float h=hs(id3.xy+id3.z*17.3);',
+    ' vec3 jt=vec3(hs(id3.xy+3.1+id3.z),hs(id3.yz+7.7),hs(id3.zx+1.3))-.5;',
+    ' float st=step(.88,h)*smoothstep(.34,0.,length(f3-jt*.5));',
     ' st*=.55+.45*sin(uT*(1.+h*3.)+h*40.);',
-    ' g+=st*mix(WH,vec3(1.,.9,.7),step(.985,h))*smoothstep(-.6,-.25,d.y)*2.3;',
-    /* bintang jatuh: sekali tiap ~11 detik, kadang dilewati */
-    ' float ks=floor(uT/11.),ph=uT-ks*11.;',
-    ' float on=step(.35,hs(vec2(ks,3.7)));',
-    ' vec2 s0=vec2((hs(vec2(ks,1.3))-.5)*.6,-.22-hs(vec2(ks,9.1))*.05);',
-    ' float sg=hs(vec2(ks,5.5))<.5?-1.:1.;vec2 dr=normalize(vec2(sg*.9,-.4));',
-    ' vec2 hd=s0+dr*ph*.42;vec2 v=vec2(a,b)-hd;',
-    ' float al=dot(v,-dr),pp=dot(v,vec2(-dr.y,dr.x));',
-    ' float tail=step(0.,al)*exp(-al*11.)*exp(-abs(pp)*260.)*smoothstep(.0,.12,ph)*smoothstep(1.3,.8,ph);',
-    ' float head=exp(-length(v)*150.)*smoothstep(.0,.08,ph)*smoothstep(1.3,.9,ph);',
-    ' g+=on*(tail*vec3(.8,.85,1.)*1.6+head*vec3(1.,.95,.8)*2.4);',
+    ' g+=st*mix(WH,vec3(1.,.9,.7),step(.96,h))*2.0;',
+    /* bintang jatuh / meteor: dua aliran, jarang, posisinya mengikuti arah kamera */
+    ' g+=meteor(a,b,11.,0.,.25,.05)+meteor(a,b,17.3,40.,-.05,.3);',
+    /* galaksi spiral jauh + awan nebula di seluruh ruang (juga di bawah) */
+    ' float lowW=smoothstep(-.1,-.6,d.y);',
+    ' float nb=(sin(d.x*3.+sin(d.y*4.+uT*.03)*1.5)*sin(d.z*3.4+d.y*2.2-uT*.02)*.5+.5);nb=smoothstep(.30,.9,nb);',
+    ' vec3 ncol=mix(mix(PD,BD,.5+.5*sin(d.x*5.)),mix(PL,BL,.5+.5*sin(d.z*4.+1.)),.5+.5*sin(d.y*3.));',
+    ' g+=ncol*nb*.62*(.35+.65*lowW)+vec3(1.,.9,.72)*pow(nb,4.)*.18*lowW;',
     ' return g;}',
     'vec3 bg(vec3 rd){',
     ' vec3 c=env(rd);',
@@ -197,7 +215,7 @@
     ' return col;}',
     'vec4 logo(vec3 ro,vec3 rd,vec3 C,out float tL){',
     ' tL=1e9;if(uLogoOn<.5)return vec4(0.);',
-    ' float ay=uM.x*.5+sin(uT*.55)*.13+uKR.y,ax=-uM.y*.22+sin(uT*.43)*.03+uKR.x,az=uKR.z;',
+    ' float ay=uM.x*.5+sin(uT*.55)*.13+uKR.y,ax=-uM.y*.5+sin(uT*.43)*.03+uKR.x,az=uKR.z;',
     ' float cy=cos(ay),sy=sin(ay),cx=cos(ax),sx=sin(ax),cz=cos(az),sz=sin(az);',
     ' mat3 Ry=mat3(cy,0.,-sy, 0.,1.,0., sy,0.,cy);',
     ' mat3 Rx=mat3(1.,0.,0., 0.,cx,sx, 0.,-sx,cx);',
@@ -248,7 +266,6 @@
     ' vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;',
     ' vec3 rd=normalize(uv.x*uCR+uv.y*uCU+uF*uCF);vec3 ro=uCP;',
     ' vec3 col=bg(rd);float tb=1e9;',
-    ' if(rd.y<-1e-3){float t=-ro.y/rd.y;if(t>0.){vec3 hp=ro+rd*t;vec3 tc=table(hp,rd);col=mix(tc,col,smoothstep(7.,22.,t));tb=t;}}',
     /* batas kotak stik */
     ' vec3 bmin=vec3(-2.6,-.1,-1.3),bmax=vec3(2.6,.95,1.95);',
     ' vec3 inv=1./rd;vec3 t0=(bmin-ro)*inv,t1=(bmax-ro)*inv;vec3 tmn=min(t0,t1),tmx=max(t0,t1);',
@@ -384,7 +401,7 @@
   function draw() {
     resize();
     var asp = S.W / S.H, e = ease(S.p);
-    var yaw = S.mx * 0.2 * (1 - e), pit = 0.52 + S.my * 0.05 * (1 - e);
+    var yaw = S.mx * 0.2 * (1 - e), pit = 0.52 + (S.my < 0 ? S.my * 0.95 : S.my * 0.78) * (1 - e);
     var D0 = Math.max(8.6, 9.8 / asp);
     var t0 = [0, 1.0, 0.1];
     var p0 = [t0[0] + D0 * Math.sin(yaw) * Math.cos(pit), t0[1] + D0 * Math.sin(pit), t0[2] + D0 * Math.cos(yaw) * Math.cos(pit)];
