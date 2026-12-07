@@ -81,7 +81,7 @@
     var on = wanted;
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     tog.setAttribute('aria-pressed', on ? 'true' : 'false');
-    tog.setAttribute('aria-label', on ? 'Turn background music off' : 'Play background music');
+    tog.setAttribute('aria-label', on ? 'Music volume' : 'Play background music');
   }
 
   /* Revisi 136 - lagu lanjut dari detik terakhir saat pindah halaman (Page 1 <-> Page 2), tidak mengulang dari awal.
@@ -115,12 +115,22 @@
 
   btn.addEventListener('click', function (e) {
     if (vol.contains(e.target)) return;   // menggeser volume tidak mematikan musik
-    wanted = !wanted;
+    /* Revisi 182 - tidak ada fitur mute: musik yang sudah menyala tidak bisa dimatikan lewat tombol.
+       Klik tombol (saat musik menyala) hanya membuka pengatur volume; untuk menyunyikan, geser volume ke 0.
+       Klik pertama (musik belum menyala, mis. browser memblokir suara otomatis) tetap menyalakan musik. */
+    if (wanted) {
+      btn.classList.add('is-open');
+      clearTimeout(volTimer);
+      volTimer = setTimeout(function () { btn.classList.remove('is-open'); }, 4000);
+      return;
+    }
+    wanted = true;
     pausedByVideo = false;
     render();
     persist();
-    if (wanted) start(); else stop();
+    start();
   });
+  var volTimer = 0;
 
   /* Revisi 135 - tombol HOME / SHOP di opening menyalakan musik otomatis.
      Status musik (nyala/mati) diingat selama kunjungan, jadi halaman Shop ikut memutar musik begitu dibuka.
