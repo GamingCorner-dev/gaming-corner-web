@@ -118,3 +118,24 @@ html.team-open .gc-dock .team-fab svg { animation: none !important; }   /* ikon 
   .team-modal .team__avatar, .team-modal .team__card { contain: layout paint; }
 }
 @keyframes teamFadeLite { from { opacity: 0; } to { opacity: 1; } }
+
+/* Revisi 184 - HP/tablet (layar sentuh, terutama Android): animasi dibuat lebih ringan supaya ikon Staff/bintang/musik
+   dan animasi lain bergerak teratur. Penyebab lag: banyak animasi "berat" (filter bayangan, box-shadow) berjalan
+   bersamaan. Di sini diganti dengan animasi ringan yang tampilannya mirip. PC tidak berubah. */
+@media (hover: none) and (pointer: coarse) {
+  .gc-dock .music-btn__eq svg, .gc-dock .team-fab svg { will-change: transform; }
+  /* logo kecil: tetap melayang, tanpa pendar bayangan yang bergerak */
+  .hexframe--sm img { animation: gc-float-sm 6s ease-in-out infinite !important; }
+  /* tulisan CORNER: napas pendar (filter) dimatikan; kilau huruf tetap jalan */
+  .gc-title-fx.is-in .gold { animation: none !important; }
+  /* tombol customer service: denyut diganti cincin yang membesar (hanya transform + opacity) */
+  .gcw__fab { animation: none !important; }
+  .gcw:not(.is-open) .gcw__fab::before {
+    content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(232, 190, 110, .5);
+    z-index: -1; pointer-events: none; will-change: transform, opacity; animation: gcwRing 2.6s ease-out infinite;
+  }
+}
+@keyframes gcwRing { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(1.55); opacity: 0; } }
+
+/* Revisi 185 - HP/tablet sentuh: avatar "pop" (hanya tampil saat hover di PC) tidak dimuat sama sekali */
+@media (hover: none), (pointer: coarse) { .team__pop { display: none !important; } }
