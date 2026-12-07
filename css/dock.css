@@ -98,3 +98,6 @@
 @media (prefers-reduced-motion: reduce) {
   .gc-dock .team-fab svg { animation: none !important; }
 }
+
+/* Revisi 182 - tidak ada fitur mute: garis "mati" di ikon musik dihapus (suara dikecilkan lewat slider sampai 0) */
+.gc-dock .music-btn__off, .gc-dock .music-btn[aria-pressed="false"] .music-btn__off { display: none !important; }
