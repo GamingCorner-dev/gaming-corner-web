@@ -80,3 +80,21 @@
 /* Revisi 179b - glow emas dihapus: tinggal garis tepi emas + bayangan hitam tipis */
 .gc-dock .music-btn, .gc-dock .team-fab,
 .gc-dock .music-btn:hover, .gc-dock .team-fab:hover { box-shadow: 0 8px 24px rgba(0, 0, 0, .45) !important; }
+
+/* Revisi 180 - ikon bintang (Sponsorship) dan orang (Staff) ikut bergerak pelan, seperti ikon not musik */
+.gc-dock .team-fab svg { transform-origin: 50% 50%; }
+.gc-dock .team-fab--sponsor svg { animation: gcStarMove 2.6s ease-in-out infinite; }
+.gc-dock .team-fab:not(.team-fab--sponsor) svg { animation: gcPeopleMove 1.8s ease-in-out infinite; }
+@keyframes gcStarMove {
+  0%, 100% { transform: scale(1) rotate(0); }
+  25% { transform: scale(1.14) rotate(-12deg); }
+  50% { transform: scale(1) rotate(0); }
+  75% { transform: scale(1.14) rotate(12deg); }
+}
+@keyframes gcPeopleMove {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-2.5px) rotate(-6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gc-dock .team-fab svg { animation: none !important; }
+}
