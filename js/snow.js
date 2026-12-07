@@ -22,6 +22,9 @@
     zIndex: 0           // 0 = di BELAKANG isi halaman (kotak & tulisan ada di lapisan 1)
   };
 
+  var TOUCH = !!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
+  if (TOUCH) { CONFIG.minFlakes = 34; CONFIG.maxFlakes = 60; }   /* Revisi 184: HP/tablet sentuh: butir lebih sedikit */
+  var lastDraw = 0;
   var cv = document.createElement('canvas');
   cv.className = 'gc-snow';
   cv.setAttribute('aria-hidden', 'true');
@@ -68,7 +71,7 @@
 
   function resize() {
     var oldW = W, oldH = H;
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    DPR = TOUCH ? 1 : Math.min(window.devicePixelRatio || 1, 2);   /* Revisi 184: HP digambar 1x (4x lebih ringan, salju kecil tetap terlihat) */
     W = window.innerWidth; H = window.innerHeight;
     cv.width = Math.round(W * DPR);
     cv.height = Math.round(H * DPR);
@@ -89,6 +92,8 @@
 
   function frame(now) {
     raf = requestAnimationFrame(frame);
+    if (TOUCH && now - lastDraw < 32) return;   /* HP: maksimal ~30 gambar per detik */
+    lastDraw = now;
     if (introBusy() || document.documentElement.classList.contains('team-open')) { last = now; return; }   /* Revisi 183: salju juga dijeda saat pop-up Staff terbuka (HP jadi lebih ringan) */      /* Revisi 33: salju dijeda selama layar opening tampil */
     var dt = Math.min((now - last) / 1000, 0.05);
     last = now;

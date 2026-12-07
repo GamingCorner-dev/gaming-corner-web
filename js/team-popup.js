@@ -27,12 +27,46 @@
     document.documentElement.classList.add('team-open');
     panel.scrollTop = 0;
     closeBtn.focus();
+    watchAvatars();
   }
   function close() {
     modal.hidden = true;
     document.documentElement.classList.remove('team-open');
+    stillAll();
     if (opener && opener.blur && opener.closest && opener.closest(".gc-dock")) opener.blur();   // dock menyelip lagi setelah pop-up ditutup
     else if (opener && opener.focus) opener.focus();
+  }
+  /* Revisi 185 - daftar staff di HP/tablet sentuh (terutama Android) ringan:
+     avatar kartun adalah SVG beranimasi (mengangguk + cincin berputar). 13 avatar bergerak sekaligus membuat HP tersendat:
+     sebagian bergerak, sebagian diam. Di layar sentuh, hanya avatar yang SEDANG TERLIHAT yang bergerak; sisanya memakai
+     gambar diam yang sama (avatar-XX-still.svg). Avatar "pop" (hanya tampil saat hover di PC) tidak dimuat di HP (lihat css/dock.css). */
+  var touchLite = !!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
+  var avatars = [];
+  function still(src) { return src.replace(/\.svg$/, '-still.svg'); }
+  if (touchLite) {
+    Array.prototype.forEach.call(modal.querySelectorAll('.team__avatar-base'), function (img) {
+      var anim = img.getAttribute('src');
+      if (!/avatar-\d+\.svg$/.test(anim)) return;
+      img.removeAttribute('loading');
+      img.src = still(anim);
+      img._anim = anim; img._still = img.getAttribute('src');
+      avatars.push(img);
+    });
+  }
+  var io = null;
+  function watchAvatars() {
+    if (!touchLite || !('IntersectionObserver' in window) || io) return;
+    io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var img = e.target, want = e.isIntersecting ? img._anim : img._still;
+        if (img.getAttribute('src') !== want) img.setAttribute('src', want);
+      });
+    }, { root: panel, threshold: 0.4 });
+    avatars.forEach(function (img) { io.observe(img); });
+  }
+  function stillAll() {
+    if (io) { io.disconnect(); io = null; }
+    avatars.forEach(function (img) { if (img.getAttribute('src') !== img._still) img.setAttribute('src', img._still); });
   }
   fab.addEventListener('click', open);
   closeBtn.addEventListener('click', close);
