@@ -89,7 +89,7 @@
 
   function frame(now) {
     raf = requestAnimationFrame(frame);
-    if (introBusy()) { last = now; return; }      /* Revisi 33: salju dijeda selama layar opening tampil */
+    if (introBusy() || document.documentElement.classList.contains('team-open')) { last = now; return; }   /* Revisi 183: salju juga dijeda saat pop-up Staff terbuka (HP jadi lebih ringan) */      /* Revisi 33: salju dijeda selama layar opening tampil */
     var dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     clock += dt;
