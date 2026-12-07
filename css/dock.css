@@ -53,3 +53,30 @@
   .gc-dock .music-btn, .gc-dock .team-fab, .gc-dock .music-btn__label, .gc-dock .team-fab__label { transition: none !important; }
   .gc-dock .music-btn[aria-pressed="true"] .music-btn__eq svg { animation: none; }
 }
+
+/* Revisi 179 - tiga tombol (Sponsorship, Staff, Music) langsung tampil penuh, tidak menyelip lagi.
+   Bulat kecil, ikon saja (tulisan tidak dipakai lagi), di tepi kiri bawah. Tombol Music melebar jadi pil
+   hanya saat musik menyala dan kursor/jari di atasnya, supaya pengatur volume tetap bisa dipakai. */
+.gc-dock { left: 12px; gap: 10px; }
+.gc-dock .music-btn, .gc-dock .team-fab {
+  transform: none !important; opacity: 1 !important;
+  width: 42px; height: 42px; padding: 0 !important; gap: 0 !important;
+  justify-content: center; border-radius: 999px; flex: none;
+  transition: box-shadow .3s ease, border-color .3s ease !important;
+}
+.gc-dock .music-btn__label, .gc-dock .team-fab__label { display: none !important; }
+.gc-dock .team-fab svg { width: 19px; height: 19px; }
+.gc-dock .music-btn[aria-pressed="true"].is-open,
+.gc-dock .music-btn[aria-pressed="true"]:has(.music-vol input:focus-visible) { width: auto; padding: 0 14px 0 11px !important; gap: 6px !important; }
+@media (hover: hover) {
+  .gc-dock .music-btn[aria-pressed="true"]:hover { width: auto; padding: 0 14px 0 11px !important; gap: 6px !important; }
+  .gc-dock .music-btn:hover, .gc-dock .team-fab:hover { transform: none !important; }
+}
+@media (max-width: 720px) {
+  .gc-dock { left: 10px; bottom: 88px; gap: 9px; }
+  .gc-dock .music-btn, .gc-dock .team-fab { width: 40px; height: 40px; }
+}
+
+/* Revisi 179b - glow emas dihapus: tinggal garis tepi emas + bayangan hitam tipis */
+.gc-dock .music-btn, .gc-dock .team-fab,
+.gc-dock .music-btn:hover, .gc-dock .team-fab:hover { box-shadow: 0 8px 24px rgba(0, 0, 0, .45) !important; }
