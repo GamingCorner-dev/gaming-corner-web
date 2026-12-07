@@ -17,15 +17,9 @@
   document.addEventListener('click', function (e) {
     var btn = e.target.closest ? e.target.closest(SEL) : null;
     if (!btn) { closeAll(); return; }
-    if (!btn.classList.contains('is-open')) {      // sentuhan pertama: buka ikon ini saja
-      e.preventDefault();
-      e.stopPropagation();
-      closeAll();
-      btn.classList.add('is-open');
-      hold();
-    } else {                                        // sentuhan berikutnya: tombol berjalan
-      hold();
-    }
+    /* Revisi 179: tombol sudah tampil penuh, jadi sentuhan langsung menjalankan tombolnya.
+       Khusus Music: pengatur volume terbuka sebentar setelah disentuh. */
+    if (btn.classList.contains('music-btn')) { btn.classList.add('is-open'); hold(); } else { closeAll(); }
   }, true);
   document.addEventListener('scroll', closeAll, { passive: true });
 })();
