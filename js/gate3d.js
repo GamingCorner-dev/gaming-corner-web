@@ -118,7 +118,7 @@
     ' float sg=hs(vec2(ks,5.5+sd))<.5?-1.:1.;vec2 dr=normalize(vec2(sg*.9,-.4));',
     ' vec2 v=vec2(a,b)-(s0+dr*ph*.42);',
     ' float al=dot(v,-dr),pp=dot(v,vec2(-dr.y,dr.x));',
-    ' float tail=step(0.,al)*exp(-al*11.)*exp(-abs(pp)*260.)*smoothstep(.0,.12,ph)*smoothstep(1.3,.8,ph);',
+    ' float tail=step(0.,al)*exp(-max(al,0.)*11.)*exp(-abs(pp)*260.)*smoothstep(.0,.12,ph)*smoothstep(1.3,.8,ph);',
     ' float head=exp(-length(v)*150.)*smoothstep(.0,.08,ph)*smoothstep(1.3,.9,ph);',
     ' return on*(tail*vec3(.8,.85,1.)*1.6+head*vec3(1.,.95,.8)*2.4);}',
     'vec3 spiral(vec3 d,vec3 c,float sz,float rot,float tilt,vec3 tint){',
@@ -142,6 +142,8 @@
     ' vec3 g=nc*(.30+n*(.80+.45*vy))*(.55+.45*vy)*pole;',
     ' g+=WH*pow(n,3.)*.20*vy*pole;',
     ' g+=mix(BD,BL,.5+.5*sin(p.x*.6+uT*.05))*.16*smoothstep(.22,.0,abs(d.y+.34));',
+    /* Revisi 187: pita warna memudar pelan di belakang stik (supaya tidak ada garis sambungan saat kamera berputar 360) */
+    ' g*=.3+.7*smoothstep(3.0,2.2,abs(atan(d.x,-d.z)));',
     /* bintang */
     ' vec3 p3=d*85.;vec3 id3=floor(p3),f3=fract(p3)-.5;float h=hs(id3.xy+id3.z*17.3);',
     ' vec3 jt=vec3(hs(id3.xy+3.1+id3.z),hs(id3.yz+7.7),hs(id3.zx+1.3))-.5;',
@@ -401,7 +403,7 @@
   function draw() {
     resize();
     var asp = S.W / S.H, e = ease(S.p);
-    var yaw = S.mx * 0.2 * (1 - e), pit = 0.52 + (S.my < 0 ? S.my * 0.95 : S.my * 0.78) * (1 - e);
+    var yaw = S.mx * 3.14159 * (1 - sstep(0, 0.5, e)), pit = 0.52 + (S.my < 0 ? S.my * 0.95 : S.my * 0.78) * (1 - e);
     var D0 = Math.max(8.6, 9.8 / asp);
     var t0 = [0, 1.0, 0.1];
     var p0 = [t0[0] + D0 * Math.sin(yaw) * Math.cos(pit), t0[1] + D0 * Math.sin(pit), t0[2] + D0 * Math.cos(yaw) * Math.cos(pit)];
@@ -437,7 +439,7 @@
   window.addEventListener('touchstart', function (ev) { if (!document.body.contains(gate)) { ty = null; return; } if (ev.target.closest && ev.target.closest('.gc-pill')) return; ty = ev.touches[0].clientY; lastIn = performance.now(); S.mxT = (ev.touches[0].clientX / window.innerWidth) * 2 - 1; S.myT = (ev.touches[0].clientY / window.innerHeight) * 2 - 1; }, { passive: true });
   window.addEventListener('touchmove', function (ev) { if (ty == null) return; if (!document.body.contains(gate)) { ty = null; return; } var y = ev.touches[0].clientY; lastIn = performance.now(); S.mxT = (ev.touches[0].clientX / window.innerWidth) * 2 - 1; S.myT = (y / window.innerHeight) * 2 - 1; anim = null; S.dest = 'home'; S.pT = Math.max(0, Math.min(1, S.pT + (ty - y) * 0.0026)); ty = y; ev.preventDefault(); }, { passive: false });
   window.addEventListener('touchend', function () { ty = null; if (S.pT > 0.35 && S.pT < 1) diveTo(1, 900); else if (S.pT <= 0.35 && S.pT > 0) diveTo(0, 500); }, { passive: true });
-  window.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'touch') return; lastIn = performance.now(); S.mxT = (ev.clientX / window.innerWidth) * 2 - 1; S.myT = (ev.clientY / window.innerHeight) * 2 - 1; });
+  window.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'touch') return; lastIn = performance.now(); S.mxT = (ev.target.closest && ev.target.closest('.gc-pill, .gc-gate__scroll')) ? 0 : (ev.clientX / window.innerWidth) * 2 - 1; S.myT = (ev.clientY / window.innerHeight) * 2 - 1; });
   /* klik / tap di badan logo = dorongan (kiri -> kanan -> tengah -> ulang) */
   function hitLogo(cx, cy) {
     var cm = S.cam; if (!cm || !AM) return false;
@@ -446,7 +448,7 @@
     var zc = cm.kp[2]; if (Math.abs(rd[2]) < 1e-5) return false;
     var t = (zc - cm.pos[2]) / rd[2]; if (t <= 0) return false;
     var hx = cm.pos[0] + rd[0] * t - cm.kp[0], hy = cm.pos[1] + rd[1] * t - (1.78 + Math.sin(S.t * 0.9) * 0.05 + cm.kp[1]);
-    var u = hx / 1.78 + 0.5, v = 0.5 - hy / 1.95; if (u < 0 || u > 1 || v < 0 || v > 1) return false;
+    var u = hx / 1.78 + 0.5, v = 0.5 - hy / 1.95; if (cm.pos[2] < zc) u = 1 - u;   /* kamera di belakang: logo terlihat terbalik kiri-kanan */ if (u < 0 || u > 1 || v < 0 || v > 1) return false;
     return AM[Math.min(AH - 1, Math.floor(v * AH)) * AW + Math.min(AW - 1, Math.floor(u * AW))] === 1;
   }
   var pd = null;
@@ -459,7 +461,7 @@
     if (hitLogo(ev.clientX, ev.clientY)) { S.kickType = S.kickIdx % 4; S.kickIdx++; S.kickT = 0; }
   });
   /* HP: logo ikut miring saat jari menyentuh / HP dimiringkan (Android); kalau tidak ada gerakan, logo bergoyang pelan sendiri */
-  window.addEventListener('deviceorientation', function (ev) { if (!coarse || ev.gamma == null || ev.beta == null) return; lastIn = performance.now(); S.mxT = Math.max(-1, Math.min(1, ev.gamma / 22)); S.myT = Math.max(-1, Math.min(1, (ev.beta - 50) / 25)); });
+  window.addEventListener('deviceorientation', function (ev) { if (!coarse || ev.gamma == null || ev.beta == null) return; lastIn = performance.now(); S.mxT = Math.max(-1, Math.min(1, ev.gamma / 50)); S.myT = Math.max(-1, Math.min(1, (ev.beta - 50) / 25)); });
   var homeBtn = gate.querySelector('[data-gate="home"]'), shopBtn = gate.querySelector('[data-gate="shop"]');
   if (homeBtn) homeBtn.addEventListener('click', function () { S.dest = 'home'; diveTo(1, 1800); });
   if (shopBtn) shopBtn.addEventListener('click', function () { S.dest = 'shop'; diveTo(1, 1800); });   /* Shop: animasi masuk layar stik sama seperti Home, lalu membuka halaman Shop */
@@ -474,7 +476,7 @@
     if (S.kickType >= 0) { S.kickT += dt * 0.6; if (S.kickT > 2.6) S.kickType = -1; }
     S.t += dt; S.intro = Math.min(1, (now - started) / 2200);
     if (anim) { var k = Math.min(1, (now - anim.t0) / anim.ms); S.pT = mix(anim.a, anim.v, k * k * (3 - 2 * k)); if (k >= 1) anim = null; }
-    if (coarse && now - lastIn > 1500 && !anim) { S.mxT = 0.6 * Math.sin(S.t * 0.7); S.myT = 0.28 * Math.sin(S.t * 0.5 + 1); }
+    if (coarse && now - lastIn > 1500 && !anim) { S.mxT = 0.3 * Math.sin(S.t * 0.5); S.myT = 0.28 * Math.sin(S.t * 0.5 + 1); }
     S.p += (S.pT - S.p) * Math.min(1, dt * 7);
     S.mx += (S.mxT - S.mx) * Math.min(1, dt * 3); S.my += (S.myT - S.my) * Math.min(1, dt * 3);
     draw();
