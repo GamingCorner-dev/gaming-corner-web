@@ -36,37 +36,84 @@
     if (opener && opener.blur && opener.closest && opener.closest(".gc-dock")) opener.blur();   // dock menyelip lagi setelah pop-up ditutup
     else if (opener && opener.focus) opener.focus();
   }
-  /* Revisi 185 - daftar staff di HP/tablet sentuh (terutama Android) ringan:
-     avatar kartun adalah SVG beranimasi (mengangguk + cincin berputar). 13 avatar bergerak sekaligus membuat HP tersendat:
-     sebagian bergerak, sebagian diam. Di layar sentuh, hanya avatar yang SEDANG TERLIHAT yang bergerak; sisanya memakai
-     gambar diam yang sama (avatar-XX-still.svg). Avatar "pop" (hanya tampil saat hover di PC) tidak dimuat di HP (lihat css/dock.css). */
+  /* Revisi 186 - daftar staff di HP/tablet sentuh (terutama Android) lancar:
+     Avatar kartun adalah SVG beranimasi. Kalau dipasang sebagai <img>, Android menjalankan animasinya lewat pewaktu sendiri
+     yang sering tersendat / berhenti (sebagian bergerak, sebagian diam). Di layar sentuh, avatar dipasang LANGSUNG di halaman
+     (inline SVG) sehingga animasinya dijalankan oleh mesin animasi halaman yang sama dengan animasi lain, dan hanya avatar yang
+     sedang terlihat yang dijalankan (sisanya dijeda). Gerakan tiap avatar tetap sama persis. PC tidak berubah. */
   var touchLite = !!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
-  var avatars = [];
+  var avatars = [], inlined = false, io = null;
   function still(src) { return src.replace(/\.svg$/, '-still.svg'); }
   if (touchLite) {
     Array.prototype.forEach.call(modal.querySelectorAll('.team__avatar-base'), function (img) {
       var anim = img.getAttribute('src');
       if (!/avatar-\d+\.svg$/.test(anim)) return;
       img.removeAttribute('loading');
-      img.src = still(anim);
-      img._anim = anim; img._still = img.getAttribute('src');
+      img.src = still(anim);            // gambar diam dulu (ringan), diganti SVG hidup saat pop-up dibuka
+      img._anim = anim;
       avatars.push(img);
     });
   }
-  var io = null;
+  /* ubah teks SVG supaya aman dipasang inline: id, nama animasi, dan selektor diberi awalan unik per avatar */
+  function scopeSvg(txt, n, alt) {
+    var pre = 'av' + n, ids = [], m, re = /\bid="([^"]+)"/g;
+    while ((m = re.exec(txt))) ids.push(m[1]);
+    var st = /<style>([\s\S]*?)<\/style>/.exec(txt), css = st ? st[1] : '';
+    var rest = txt.replace(/<style>[\s\S]*?<\/style>/, '');
+    ids.forEach(function (id) {
+      var e = id.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+      rest = rest.replace(new RegExp('\\bid="' + e + '"', 'g'), 'id="' + pre + '-' + id + '"')
+                 .replace(new RegExp('url\\(#' + e + '\\)', 'g'), 'url(#' + pre + '-' + id + ')')
+                 .replace(new RegExp('href="#' + e + '"', 'g'), 'href="#' + pre + '-' + id + '"');
+      css = css.replace(new RegExp('#' + e + '(?![\\w-])', 'g'), '#' + pre + '-' + id);
+    });
+    var names = [], kre = /@keyframes\s+([\w-]+)/g;
+    while ((m = kre.exec(css))) names.push(m[1]);
+    names.forEach(function (k) {
+      css = css.replace(new RegExp('(@keyframes\\s+)' + k + '(?![\\w-])', 'g'), '$1' + pre + '-' + k)
+               .replace(new RegExp('(animation:\\s*)' + k + '(?![\\w-])', 'g'), '$1' + pre + '-' + k);
+    });
+    css = css.replace(/\.ring(?![\w-])/g, '#' + pre + ' .ring').replace(/\.sp(?![\w-])/g, '#' + pre + ' .sp')
+             .replace(/\*\{/g, '#' + pre + ' *{');
+    rest = rest.replace(/<svg\b([^>]*)>/, function (all, attrs) {
+      attrs = attrs.replace(/\s(width|height)="[^"]*"/g, '');
+      return '<svg' + attrs + ' id="' + pre + '" class="team__avatar-base av-inline av-off" role="img" aria-label="' + alt + '"><style>' + css + '</style>';
+    });
+    return rest;
+  }
+  function inlineAll() {
+    if (inlined || !touchLite || !window.fetch) return;
+    inlined = true;
+    avatars.forEach(function (img, i) {
+      fetch(img._anim).then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (txt) {
+        if (!img.parentNode) return;
+        var holder = document.createElement('span');
+        holder.innerHTML = scopeSvg(txt, i + 1, img.getAttribute('alt') || '');
+        var svg = holder.firstElementChild;
+        if (!svg || svg.tagName.toLowerCase() !== 'svg') return;
+        img.parentNode.replaceChild(svg, img);
+        img._svg = svg;
+        if (io) io.observe(svg);
+      }).catch(function () {});
+    });
+  }
   function watchAvatars() {
-    if (!touchLite || !('IntersectionObserver' in window) || io) return;
-    io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        var img = e.target, want = e.isIntersecting ? img._anim : img._still;
-        if (img.getAttribute('src') !== want) img.setAttribute('src', want);
-      });
-    }, { root: panel, threshold: 0.4 });
-    avatars.forEach(function (img) { io.observe(img); });
+    if (!touchLite) return;
+    inlineAll();
+    if (!('IntersectionObserver' in window)) {
+      Array.prototype.forEach.call(modal.querySelectorAll('.av-inline'), function (v) { v.classList.remove('av-off'); });
+      return;
+    }
+    if (!io) {
+      io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { e.target.classList.toggle('av-off', !e.isIntersecting); });
+      }, { root: panel, threshold: 0.2 });
+    }
+    Array.prototype.forEach.call(modal.querySelectorAll('.av-inline'), function (v) { io.observe(v); });
   }
   function stillAll() {
-    if (io) { io.disconnect(); io = null; }
-    avatars.forEach(function (img) { if (img.getAttribute('src') !== img._still) img.setAttribute('src', img._still); });
+    if (io) io.disconnect();
+    Array.prototype.forEach.call(modal.querySelectorAll('.av-inline'), function (v) { v.classList.add('av-off'); });
   }
   fab.addEventListener('click', open);
   closeBtn.addEventListener('click', close);
