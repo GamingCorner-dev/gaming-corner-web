@@ -139,3 +139,8 @@ html.team-open .gc-dock .team-fab svg { animation: none !important; }   /* ikon 
 
 /* Revisi 185 - HP/tablet sentuh: avatar "pop" (hanya tampil saat hover di PC) tidak dimuat sama sekali */
 @media (hover: none), (pointer: coarse) { .team__pop { display: none !important; } }
+
+/* Revisi 186 - avatar staff inline (HP/tablet sentuh): tampilan sama dengan <img>, animasi dijeda saat tidak terlihat */
+.team__avatar svg.team__avatar-base { display: block; width: 100%; height: 100%; border-radius: 50%; position: relative; z-index: 0; border: 0; box-shadow: none; }
+.team__card--owner .team__avatar svg.team__avatar-base { border: 2px solid var(--gold, #e8be6e); box-shadow: 0 0 18px rgba(232, 190, 110, .35); }
+.team__avatar svg.av-off, .team__avatar svg.av-off * { animation-play-state: paused !important; }
