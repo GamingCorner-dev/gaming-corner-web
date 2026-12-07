@@ -101,3 +101,20 @@
 
 /* Revisi 182 - tidak ada fitur mute: garis "mati" di ikon musik dihapus (suara dikecilkan lewat slider sampai 0) */
 .gc-dock .music-btn__off, .gc-dock .music-btn[aria-pressed="false"] .music-btn__off { display: none !important; }
+
+/* Revisi 183 - pop-up Staff & tombol dock lebih ringan di HP (animasi tidak patah-patah).
+   Penyebab: efek blur kaca (backdrop-filter) di belakang pop-up layar penuh dan di tiap tombol dock,
+   bayangan emas besar di setiap kartu staff, animasi masuk yang berat, dan animasi ikon/salju yang
+   terus berjalan di belakang pop-up. Semua itu dipangkas; tampilan hampir sama. */
+.gc-dock .music-btn, .gc-dock .team-fab { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(14, 12, 9, .96); }
+.gc-dock .team-fab svg { will-change: transform; }
+html.team-open .gc-dock .team-fab svg { animation: none !important; }   /* ikon diam selama pop-up terbuka */
+@media (max-width: 720px) {
+  .team-modal { -webkit-backdrop-filter: none; backdrop-filter: none; background: #0b0a08; }
+  .team-modal__panel { box-shadow: none; -webkit-overflow-scrolling: touch; }
+  .team-modal:not([hidden]) { animation: teamFadeLite .16s ease !important; }
+  .team-modal:not([hidden]) .team-modal__panel { animation: none !important; }
+  .team-modal .team__card { box-shadow: 0 0 2px rgba(232, 190, 110, .30); }
+  .team-modal .team__avatar, .team-modal .team__card { contain: layout paint; }
+}
+@keyframes teamFadeLite { from { opacity: 0; } to { opacity: 1; } }
