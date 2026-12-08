@@ -22,14 +22,14 @@
   transform: translateY(-4px) scale(1.07);
   border-color: var(--gold);
   background-color: rgba(212, 175, 90, .10);
-  box-shadow: 0 8px 22px rgba(212, 175, 90, .28), 0 0 0 1px rgba(255, 220, 160, .55), 0 0 16px rgba(255, 210, 120, .35);
+  box-shadow: 0 8px 22px rgba(212, 175, 90, .1), 0 0 0 1px rgba(255, 220, 160, .1), 0 0 16px rgba(255, 210, 120, .1);
 }
 @media (hover: hover) {
   .socials a:hover {
     transform: translateY(-4px) scale(1.07);
     border-color: var(--gold);
     background-color: rgba(212, 175, 90, .10);
-    box-shadow: 0 8px 22px rgba(212, 175, 90, .28), 0 0 0 1px rgba(255, 220, 160, .55), 0 0 16px rgba(255, 210, 120, .35);
+    box-shadow: 0 8px 22px rgba(212, 175, 90, .1), 0 0 0 1px rgba(255, 220, 160, .1), 0 0 16px rgba(255, 210, 120, .1);
   }
   .socials a:hover::after { animation: gc-social-shine .75s ease forwards; }
 }
@@ -40,7 +40,7 @@
 .socials a:hover:active {
   transform: translateY(2px) scale(.93);
   background-color: rgba(212, 175, 90, .22);
-  box-shadow: inset 0 3px 10px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 220, 160, .6), 0 0 8px rgba(255, 210, 120, .25);
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 220, 160, .1), 0 0 8px rgba(255, 210, 120, .1);
   transition-duration: .08s;
 }
 @media (prefers-reduced-motion: reduce) {

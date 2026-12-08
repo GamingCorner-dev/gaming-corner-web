@@ -114,7 +114,7 @@ html.team-open .gc-dock .team-fab svg { animation: none !important; }   /* ikon 
   .team-modal__panel { box-shadow: none; -webkit-overflow-scrolling: touch; }
   .team-modal:not([hidden]) { animation: teamFadeLite .16s ease !important; }
   .team-modal:not([hidden]) .team-modal__panel { animation: none !important; }
-  .team-modal .team__card { box-shadow: 0 0 2px rgba(232, 190, 110, .30); }
+  .team-modal .team__card { box-shadow: 0 0 2px rgba(232, 190, 110, .1); }
   .team-modal .team__avatar, .team-modal .team__card { contain: layout paint; }
 }
 @keyframes teamFadeLite { from { opacity: 0; } to { opacity: 1; } }

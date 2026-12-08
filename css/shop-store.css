@@ -242,7 +242,7 @@
 .rs-opt__tag { padding: 5px 12px; border: 1px dashed rgba(232, 190, 110, .5); border-radius: 999px; font-size: .78rem; letter-spacing: .04em; }
 .rs-opt.is-soon { cursor: default; opacity: .75; }
 @media (hover: hover) {
-  a.rs-opt:hover, button.rs-opt:hover { border-color: var(--gold); background: rgba(232, 190, 110, .08); box-shadow: 0 0 18px rgba(232, 190, 110, .16); }
+  a.rs-opt:hover, button.rs-opt:hover { border-color: var(--gold); background: rgba(232, 190, 110, .08); box-shadow: 0 0 18px rgba(232, 190, 110, .1); }
   a.rs-opt:hover .rs-opt__go i, button.rs-opt:hover .rs-opt__go i { transform: translateX(4px); }
 }
 .rs-opt:active:not(.is-soon) { transform: scale(.99); }
@@ -256,7 +256,7 @@
   align-items: center; column-gap: 14px; row-gap: 2px; padding: 14px 16px; margin: 0;
   background: #111; border: 1px solid rgba(255, 220, 160, .22); border-radius: 16px; transition: border-color .2s ease, box-shadow .2s ease;
 }
-.svc-list li.rc-row.svc-row.has-q { border-color: var(--gold); box-shadow: 0 0 16px rgba(232, 190, 110, .14); }
+.svc-list li.rc-row.svc-row.has-q { border-color: var(--gold); box-shadow: 0 0 16px rgba(232, 190, 110, .1); }
 .svc-art { grid-area: art; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 12px; background: radial-gradient(circle at 50% 38%, hsl(var(--h) 70% 38%), hsl(var(--h) 60% 12%)); color: #fff4d2; }
 .svc-art b { font: 800 19px/1 var(--font-body, inherit); letter-spacing: .02em; }
 .svc-row .rc-row__name { grid-area: name; display: grid; gap: 3px; font-weight: 700; font-size: 1.02rem; align-self: end; }

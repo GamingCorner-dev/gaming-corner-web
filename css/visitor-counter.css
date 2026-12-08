@@ -28,7 +28,7 @@
 @media (hover: hover) {
   .gc-visitors.is-on:hover {
     border-color: var(--gold);
-    box-shadow: 0 0 14px rgba(255, 210, 120, .28);
+    box-shadow: 0 0 14px rgba(255, 210, 120, .1);
   }
 }
 @media (max-width: 600px) {
@@ -41,13 +41,13 @@
 /* Revisi 96 - badge bisa diklik + pop-up rincian kunjungan */
 .gc-visitors { position: relative; cursor: pointer; user-select: none; }
 .gc-visitors:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-.gc-visitors.is-open { border-color: var(--gold); box-shadow: 0 0 14px rgba(255, 210, 120, .28); }
+.gc-visitors.is-open { border-color: var(--gold); box-shadow: 0 0 14px rgba(255, 210, 120, .1); }
 .gc-visitors__pop {
   position: absolute; left: 0; bottom: calc(100% + 12px); z-index: 70;
   width: 250px; padding: 14px 16px 12px; cursor: default; text-align: left; white-space: normal;
   border: 1px solid rgba(232, 190, 110, .55); border-radius: 16px;
   background: #121009; color: var(--text);
-  box-shadow: 0 14px 40px rgba(0, 0, 0, .6), 0 0 24px rgba(232, 190, 110, .18);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .6), 0 0 24px rgba(232, 190, 110, .1);
 }
 .gc-visitors__pop[hidden] { display: none; }
 .gc-visitors__pop::after {

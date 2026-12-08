@@ -42,7 +42,7 @@
 }
 
 /* ===== Pop-up "Our Team" (tombol di atas tombol Music) ===== */
-.team__card { background: #121110; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 0 14px rgba(232,190,110,.12), 0 0 2px rgba(232,190,110,.30); }
+.team__card { background: #121110; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 0 14px rgba(232,190,110,.1), 0 0 2px rgba(232,190,110,.1); }
 .team__card--owner { border-color: rgba(232,190,110,.55); }
 
 .team-fab {
@@ -51,10 +51,10 @@
   border-radius: 999px; border: 1px solid rgba(232,190,110,.55);
   background: rgba(14,12,9,.88); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   color: #e8be6e; font: 600 12px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase;
-  cursor: pointer; box-shadow: 0 0 16px rgba(232,190,110,.20), 0 8px 24px rgba(0,0,0,.45);
+  cursor: pointer; box-shadow: 0 0 16px rgba(232,190,110,.1), 0 8px 24px rgba(0,0,0,.45);
   transition: box-shadow .25s ease, border-color .25s ease, transform .25s ease;
 }
-.team-fab:hover { border-color: rgba(232,190,110,.9); box-shadow: 0 0 24px rgba(232,190,110,.38), 0 8px 24px rgba(0,0,0,.45); }
+.team-fab:hover { border-color: rgba(232,190,110,.9); box-shadow: 0 0 24px rgba(232,190,110,.1), 0 8px 24px rgba(0,0,0,.45); }
 .team-fab:focus-visible { outline: 2px solid #e8be6e; outline-offset: 3px; }
 .team-fab:active { transform: scale(.97); }
 .team-fab svg { width: 20px; height: 20px; flex: none; }
@@ -64,7 +64,7 @@
 .team-modal__panel {
   position: relative; width: min(980px, 100%); max-height: min(86vh, 900px); overflow: auto; overscroll-behavior: contain;
   padding: 36px; background: #0e0c0a; border: 1px solid rgba(232,190,110,.45); border-radius: 16px;
-  box-shadow: 0 0 40px rgba(232,190,110,.18), 0 30px 80px rgba(0,0,0,.7);
+  box-shadow: 0 0 40px rgba(232,190,110,.1), 0 30px 80px rgba(0,0,0,.7);
 }
 .team-modal__head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 26px; padding-right: 48px; }
 .team-modal__title { font-family: var(--font-display); font-weight: 700; font-size: clamp(26px, 4vw, 38px); line-height: 1.1; text-transform: uppercase; }
@@ -72,7 +72,7 @@
   position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border-radius: 50%;
   border: 1px solid rgba(232,190,110,.5); background: rgba(14,12,9,.9); color: #e8be6e; font-size: 22px; line-height: 1; cursor: pointer;
 }
-.team-modal__close:hover { border-color: #e8be6e; box-shadow: 0 0 16px rgba(232,190,110,.35); }
+.team-modal__close:hover { border-color: #e8be6e; box-shadow: 0 0 16px rgba(232,190,110,.1); }
 .team-modal__close:focus-visible { outline: 2px solid #e8be6e; outline-offset: 3px; }
 html.team-open, html.team-open body { overflow: hidden; }
 

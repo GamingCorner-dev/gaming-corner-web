@@ -60,7 +60,7 @@ button.signup__btn--ghost { border: 2px solid rgba(232, 190, 110, .75); }
   position: relative; width: min(760px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); display: flex; flex-direction: column;
   background: linear-gradient(160deg, #1d170d 0%, #110e09 60%, #0c0a08 100%); color: var(--text);
   border: 1px solid rgba(232, 190, 110, .6); border-radius: 18px;
-  box-shadow: 0 0 40px rgba(232, 190, 110, .22), 0 24px 70px rgba(0, 0, 0, .7);
+  box-shadow: 0 0 40px rgba(232, 190, 110, .1), 0 24px 70px rgba(0, 0, 0, .7);
   animation: gc-modal-pop .32s cubic-bezier(.2, .9, .3, 1.15) both; outline: none;
 }
 .gc-modal__dialog--videos { width: min(1180px, 100%); }

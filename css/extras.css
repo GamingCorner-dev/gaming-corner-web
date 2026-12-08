@@ -131,7 +131,7 @@
 
 :root {
   --glow-border: rgba(232, 190, 110, 0.40);   /* warna garis tepi kotak */
-  --glow-soft:   rgba(232, 190, 110, 0.16);   /* cahaya di luar kotak */
+  --glow-soft:   rgba(232, 190, 110, 0.10);   /* cahaya di luar kotak */
   --glow-inner:  rgba(232, 190, 110, 0.06);   /* cahaya tipis di dalam tepi */
 }
 
@@ -143,7 +143,7 @@
   border-color: var(--glow-border);
   box-shadow:
     0 0 14px var(--glow-soft),
-    0 0 2px rgba(232, 190, 110, 0.35),
+    0 0 2px rgba(232, 190, 110, .1),
     inset 0 0 14px var(--glow-inner);
   transition: box-shadow .25s ease, border-color .25s ease;
 }
@@ -151,8 +151,8 @@
 /* Turnamen "coming soon" sudah punya garis emas penuh: cahayanya sedikit lebih kuat */
 .event--soon {
   box-shadow:
-    0 0 18px rgba(232, 190, 110, 0.24),
-    0 0 2px rgba(232, 190, 110, 0.45),
+    0 0 18px rgba(232, 190, 110, .1),
+    0 0 2px rgba(232, 190, 110, .1),
     inset 0 0 14px var(--glow-inner);
 }
 
@@ -163,8 +163,8 @@
 }
 
 /* Kartu QR putih dan kotak ajakan emas di bawah */
-.qr-card { box-shadow: 0 0 18px rgba(232, 190, 110, 0.32), 0 0 2px rgba(232, 190, 110, 0.5); }
-.cta     { box-shadow: 0 0 28px rgba(232, 190, 110, 0.28), 0 0 2px rgba(255, 230, 170, 0.6); }
+.qr-card { box-shadow: 0 0 18px rgba(232, 190, 110, .1), 0 0 2px rgba(232, 190, 110, .1); }
+.cta     { box-shadow: 0 0 28px rgba(232, 190, 110, .1), 0 0 2px rgba(255, 230, 170, .1); }
 
 /* Sedikit lebih terang saat kotak disentuh mouse */
 @media (hover: hover) {
@@ -172,8 +172,8 @@
   .partner__art img:hover {
     border-color: rgba(232, 190, 110, 0.62);
     box-shadow:
-      0 0 22px rgba(232, 190, 110, 0.26),
-      0 0 3px rgba(232, 190, 110, 0.55),
+      0 0 22px rgba(232, 190, 110, .1),
+      0 0 3px rgba(232, 190, 110, .1),
       inset 0 0 16px rgba(232, 190, 110, 0.09);
   }
 }
@@ -211,10 +211,10 @@
   letter-spacing: .12em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 0 16px rgba(232, 190, 110, 0.20), 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 16px rgba(232, 190, 110, .1), 0 8px 24px rgba(0, 0, 0, 0.45);
   transition: box-shadow .25s ease, border-color .25s ease, transform .25s ease;
 }
-.music-btn:hover { border-color: rgba(232, 190, 110, 0.9); box-shadow: 0 0 24px rgba(232, 190, 110, 0.38), 0 8px 24px rgba(0, 0, 0, 0.45); }
+.music-btn:hover { border-color: rgba(232, 190, 110, 0.9); box-shadow: 0 0 24px rgba(232, 190, 110, .1), 0 8px 24px rgba(0, 0, 0, 0.45); }
 .music-btn:focus-visible { outline: 2px solid #e8be6e; outline-offset: 3px; }
 .music-btn:active { transform: scale(.97); }
 
@@ -300,7 +300,7 @@
   .roblox__item:hover { z-index: 6; }                  /* di atas kotak tetangga */
   .roblox__item:hover .roblox__well img {
     transform: translateY(var(--roblox-pop-lift)) scale(var(--roblox-pop-scale));
-    filter: drop-shadow(0 18px 14px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 12px rgba(232, 190, 110, 0.22));
+    filter: drop-shadow(0 18px 14px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 12px rgba(232, 190, 110, .1));
   }
 }
 

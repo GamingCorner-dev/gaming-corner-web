@@ -1,7 +1,7 @@
 /* Halaman 3: Games (sampel) */
 .gm-grid { list-style: none; margin: 26px 0 8px; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 .gm-card { display: flex; align-items: center; gap: 16px; width: 100%; padding: 18px 20px; text-align: left; font: inherit; color: var(--text); background: #111; border: 1px solid rgba(255, 220, 160, .22); border-radius: 18px; cursor: pointer; transition: border-color .2s ease, background .2s ease, transform .12s ease, box-shadow .2s ease; }
-button.gm-card:hover { border-color: var(--gold); background: rgba(232, 190, 110, .08); box-shadow: 0 0 18px rgba(232, 190, 110, .16); }
+button.gm-card:hover { border-color: var(--gold); background: rgba(232, 190, 110, .08); box-shadow: 0 0 18px rgba(232, 190, 110, .1); }
 button.gm-card:active { transform: scale(.985); }
 .gm-art { flex: none; width: 72px; height: 72px; display: grid; place-items: center; border-radius: 16px; color: #1a1206; background: linear-gradient(145deg, #F5D78E, #C99A3C); }
 .gm-art svg { color: #1a1206; }
@@ -22,7 +22,7 @@ button.gm-card:hover .gm-go i { transform: translateX(4px); }
 .sn .gc-modal__title { margin-bottom: 10px; }
 .sn__stats { display: flex; justify-content: center; gap: 28px; margin: 6px 0 14px; color: var(--muted); font-weight: 600; }
 .sn__stats b { color: var(--gold); font: 800 1.35rem var(--font-display); margin-left: 6px; }
-.sn__board { position: relative; width: 100%; max-width: 440px; margin: 0 auto; aspect-ratio: 1; border-radius: 16px; overflow: hidden; border: 1px solid rgba(232, 190, 110, .55); box-shadow: 0 0 28px rgba(232, 190, 110, .18), inset 0 0 40px rgba(0, 0, 0, .6); background: #0b0a07; touch-action: none; }
+.sn__board { position: relative; width: 100%; max-width: 440px; margin: 0 auto; aspect-ratio: 1; border-radius: 16px; overflow: hidden; border: 1px solid rgba(232, 190, 110, .55); box-shadow: 0 0 28px rgba(232, 190, 110, .1), inset 0 0 40px rgba(0, 0, 0, .6); background: #0b0a07; touch-action: none; }
 .sn__board canvas { display: block; width: 100%; height: 100%; }
 .sn__overlay { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 20px; background: rgba(8, 7, 5, .78); backdrop-filter: blur(3px); }
 .sn__overlay[hidden] { display: none; }

@@ -20,10 +20,10 @@
   letter-spacing: .12em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 0 16px rgba(232, 190, 110, 0.20), 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 16px rgba(232, 190, 110, .1), 0 8px 24px rgba(0, 0, 0, 0.45);
   transition: box-shadow .25s ease, border-color .25s ease, transform .25s ease;
 }
-.music-btn:hover { border-color: rgba(232, 190, 110, 0.9); box-shadow: 0 0 24px rgba(232, 190, 110, 0.38), 0 8px 24px rgba(0, 0, 0, 0.45); }
+.music-btn:hover { border-color: rgba(232, 190, 110, 0.9); box-shadow: 0 0 24px rgba(232, 190, 110, .1), 0 8px 24px rgba(0, 0, 0, 0.45); }
 .music-btn:focus-visible { outline: 2px solid #e8be6e; outline-offset: 3px; }
 .music-btn:active { transform: scale(.97); }
 

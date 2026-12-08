@@ -31,7 +31,7 @@
   transform: translateY(-4px) scale(1.05);
   border-color: var(--gold);
   background-color: rgba(212, 175, 90, .16);
-  box-shadow: 0 8px 22px rgba(212, 175, 90, .28), 0 0 0 1px rgba(255, 220, 160, .55), 0 0 16px rgba(255, 210, 120, .35);
+  box-shadow: 0 8px 22px rgba(212, 175, 90, .1), 0 0 0 1px rgba(255, 220, 160, .1), 0 0 16px rgba(255, 210, 120, .1);
 }
 .merch__body .text-link:focus-visible .arr { transform: translateX(5px); }
 @media (hover: hover) {
@@ -39,7 +39,7 @@
     transform: translateY(-4px) scale(1.05);
     border-color: var(--gold);
     background-color: rgba(212, 175, 90, .16);
-    box-shadow: 0 8px 22px rgba(212, 175, 90, .28), 0 0 0 1px rgba(255, 220, 160, .55), 0 0 16px rgba(255, 210, 120, .35);
+    box-shadow: 0 8px 22px rgba(212, 175, 90, .1), 0 0 0 1px rgba(255, 220, 160, .1), 0 0 16px rgba(255, 210, 120, .1);
   }
   .merch__body .text-link:hover .arr { transform: translateX(5px); }
   .merch__body .text-link:hover::after { animation: gc-merch-shine .75s ease forwards; }
@@ -49,7 +49,7 @@
 .merch__body .text-link:hover:active {
   transform: translateY(2px) scale(.94);
   background-color: rgba(212, 175, 90, .24);
-  box-shadow: inset 0 3px 10px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 220, 160, .6), 0 0 8px rgba(255, 210, 120, .25);
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 220, 160, .1), 0 0 8px rgba(255, 210, 120, .1);
   transition-duration: .08s;
 }
 .merch__body .text-link:active::after { animation: gc-merch-shine .75s ease forwards; }

@@ -21,7 +21,7 @@
 .gc-pod__tab::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(105deg, transparent, rgba(255, 226, 150, .35), transparent); transform: skewX(-20deg); pointer-events: none; z-index: -1; }
 .gc-pod__tab:focus-visible { outline: 2px solid var(--gold, #E8C27A); outline-offset: 2px; }
 @media (hover: hover) {
-  .gc-pod__tab:hover { transform: translateY(-2px); border-color: var(--gold, #E8C27A); background: #1c1710; box-shadow: 0 -6px 18px rgba(232, 190, 110, .25); }
+  .gc-pod__tab:hover { transform: translateY(-2px); border-color: var(--gold, #E8C27A); background: #1c1710; box-shadow: 0 -6px 18px rgba(232, 190, 110, .1); }
   .gc-pod__tab:hover::after { animation: gc-pod-shine .75s ease forwards; }
 }
 .gc-pod__tab:active { transform: translateY(1px) scale(.96); transition-duration: .08s; }
@@ -32,7 +32,7 @@
   width: min(420px, calc(100% - 24px)); box-sizing: border-box; padding: 3px;
   background: linear-gradient(180deg, #1a1610, #0e0c0a);
   border: 1px solid rgba(232, 190, 110, .55); border-bottom: 0; border-radius: 12px 12px 0 0;
-  box-shadow: 0 -10px 40px rgba(0, 0, 0, .6), 0 0 26px rgba(232, 190, 110, .14);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, .6), 0 0 26px rgba(232, 190, 110, .1);
   transition: transform .45s cubic-bezier(.22, 1, .36, 1), opacity .3s ease;
 }
 .gc-pod__frame { height: 152px; border-radius: 10px; overflow: hidden; background: #121212; }
@@ -50,7 +50,7 @@
 .gc-pod__prev:focus-visible, .gc-pod__next:focus-visible { outline: 2px solid var(--gold, #E8C27A); outline-offset: 2px; }
 .gc-pod__prev:disabled, .gc-pod__next:disabled { opacity: .3; cursor: default; }
 @media (hover: hover) {
-  .gc-pod__prev:not(:disabled):hover, .gc-pod__next:not(:disabled):hover { transform: translateY(-2px); border-color: var(--gold, #E8C27A); background: rgba(232, 190, 110, .2); box-shadow: 0 6px 16px rgba(232, 190, 110, .25); }
+  .gc-pod__prev:not(:disabled):hover, .gc-pod__next:not(:disabled):hover { transform: translateY(-2px); border-color: var(--gold, #E8C27A); background: rgba(232, 190, 110, .2); box-shadow: 0 6px 16px rgba(232, 190, 110, .1); }
 }
 .gc-pod__prev:not(:disabled):active, .gc-pod__next:not(:disabled):active { transform: translateY(1px) scale(.94); transition-duration: .08s; }
 

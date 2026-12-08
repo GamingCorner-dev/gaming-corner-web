@@ -21,11 +21,11 @@
     color: #E8C27A;
     transform: translateX(5px);
     background-size: 100% 2px;
-    text-shadow: 0 0 14px rgba(232, 194, 122, .45);
+    text-shadow: 0 0 14px rgba(232, 194, 122, .1);
   }
   .roblox__item:hover .roblox__label .gold {
     transform: translate(4px, -4px) scale(1.25);
-    filter: drop-shadow(0 0 7px rgba(255, 210, 120, .8));
+    filter: drop-shadow(0 0 7px rgba(255, 210, 120, .1));
   }
 }
 .roblox__item:focus-visible .roblox__label > span:first-child { color: #E8C27A; transform: translateX(5px); background-size: 100% 2px; }
@@ -36,7 +36,7 @@
 .roblox__item:hover:active {
   transform: scale(.95);
   border-color: var(--gold);
-  box-shadow: inset 0 4px 14px rgba(0, 0, 0, .55), 0 0 12px rgba(255, 210, 120, .22);
+  box-shadow: inset 0 4px 14px rgba(0, 0, 0, .55), 0 0 12px rgba(255, 210, 120, .1);
   transition-duration: .08s;
 }
 .roblox__item:active .roblox__label > span:first-child { transform: translateX(2px); }
