@@ -142,8 +142,8 @@
     ' vec3 g=nc*(.30+n*(.80+.45*vy))*(.55+.45*vy)*pole;',
     ' g+=WH*pow(n,3.)*.20*vy*pole;',
     ' g+=mix(BD,BL,.5+.5*sin(p.x*.6+uT*.05))*.16*smoothstep(.22,.0,abs(d.y+.34));',
-    /* Revisi 187: pita warna memudar pelan di belakang stik (supaya tidak ada garis sambungan saat kamera berputar 360) */
-    ' g*=.3+.7*smoothstep(3.0,2.2,abs(atan(d.x,-d.z)));',
+    /* Revisi 187/188: pita warna memudar sampai nol tepat di belakang stik, supaya tidak ada garis sambungan di tengah saat kamera berputar 360 */
+    ' g*=smoothstep(3.1,2.0,abs(atan(d.x,-d.z)));',
     /* bintang */
     ' vec3 p3=d*85.;vec3 id3=floor(p3),f3=fract(p3)-.5;float h=hs(id3.xy+id3.z*17.3);',
     ' vec3 jt=vec3(hs(id3.xy+3.1+id3.z),hs(id3.yz+7.7),hs(id3.zx+1.3))-.5;',
