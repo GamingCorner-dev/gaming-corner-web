@@ -34,7 +34,7 @@ html.gc-3d .gc-intro .gc-gate { display: block; position: absolute; inset: 0; z-
 .gc-pill__tx { position: relative; z-index: 2; display: inline-block; will-change: transform; white-space: nowrap; }
 .gc-pill__fill { position: absolute; z-index: 1; left: var(--fx, 50%); top: var(--fy, 50%); width: 280px; height: 280px; margin: -140px 0 0 -140px; border-radius: 50%; transform: scale(0); transition: transform .5s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
 .gc-pill.is-hover .gc-pill__fill { transform: scale(1); }
-.gc-pill--solid { background: #E8C27A; color: #1a1206; box-shadow: 0 6px 24px rgba(232, 194, 122, .28); }
+.gc-pill--solid { background: #E8C27A; color: #1a1206; box-shadow: none; }
 .gc-pill--solid .gc-pill__fill { background: #FFF0C4; }
 .gc-pill--ghost { background: rgba(14, 11, 7, .72); color: #F3EEE4; border-color: rgba(243, 238, 228, .28); backdrop-filter: blur(6px); transition: border-color .3s ease, color .3s ease; }
 .gc-pill--ghost .gc-pill__fill { background: #E8C27A; }
