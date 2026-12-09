@@ -144,3 +144,55 @@ html.team-open .gc-dock .team-fab svg { animation: none !important; }   /* ikon 
 .team__avatar svg.team__avatar-base { display: block; width: 100%; height: 100%; border-radius: 50%; position: relative; z-index: 0; border: 0; box-shadow: none; }
 .team__card--owner .team__avatar svg.team__avatar-base { border: 2px solid var(--gold, #e8be6e); box-shadow: 0 0 18px rgba(232, 190, 110, .35); }
 .team__avatar svg.av-off, .team__avatar svg.av-off * { animation-play-state: paused !important; }
+
+/* Revisi 194 - efek TERTEKAN untuk semua tombol yang belum punya (kecuali tombol musik).
+   Tombol turun sedikit dan mengecil, bagian dalamnya menggelap, lalu memantul balik saat dilepas.
+   Tiga gaya: A = tombol bulat/ikon, B = tombol/chip/pil, C = tautan teks. */
+/* A */
+.gc-dock .team-fab, .menu-btn, .team-modal__close, .gcw__x, .gc-gate__scroll, .rc-close, .rc-remove {
+  transition: transform .3s cubic-bezier(.2, .9, .3, 1.5), box-shadow .3s ease, border-color .3s ease, background-color .2s ease !important;
+}
+.gc-dock .team-fab:active, .gc-dock .team-fab:hover:active, .menu-btn:active, .menu-btn:hover:active,
+.team-modal__close:active, .team-modal__close:hover:active, .gcw__x:active, .gcw__x:hover:active,
+.rc-close:active, .rc-close:hover:active, .rc-remove:active, .rc-remove:hover:active {
+  transform: translateY(2px) scale(.88) !important;
+  border-color: var(--gold, #e8be6e) !important;
+  background-color: rgba(232, 190, 110, .16) !important;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, .55) !important;
+  transition-duration: .08s !important;
+}
+/* A (tombol Scroll di layar pembuka: tetap di tengah) */
+.gc-gate__scroll:active, .gc-gate__scroll:hover:active {
+  transform: translateX(-50%) translateY(2px) scale(.88) !important;
+  border-color: var(--gold, #e8be6e) !important;
+  background-color: rgba(232, 190, 110, .16) !important;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, .55) !important;
+  transition-duration: .08s !important;
+}
+/* B */
+.btn--primary.btn--block, .gcw__tabs button, .gcw__chips button, .ch__opt, .ch__theme, .team__link, .gc-visitors.is-on {
+  transition: transform .3s cubic-bezier(.2, .9, .3, 1.5), box-shadow .3s ease, border-color .3s ease, background-color .2s ease, opacity .6s ease !important;
+}
+.btn--primary.btn--block:active, .btn--primary.btn--block:hover:active,
+.gcw__tabs button:active, .gcw__tabs button:hover:active, .gcw__chips button:active, .gcw__chips button:hover:active,
+.ch__opt:active, .ch__opt:hover:active, .ch__theme:active, .ch__theme:hover:active,
+.team__link:active, .team__link:hover:active, .gc-visitors.is-on:active, .gc-visitors.is-on:hover:active {
+  transform: translateY(2px) scale(.94) !important;
+  border-color: var(--gold, #e8be6e) !important;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, .55) !important;
+  filter: brightness(.88);
+  transition-duration: .08s !important;
+}
+/* C */
+.brand, .main-nav a, .footer-nav a { transition: transform .3s cubic-bezier(.2, .9, .3, 1.5), opacity .2s ease !important; -webkit-tap-highlight-color: transparent; }
+.footer-nav a { display: inline-block; }
+.brand:active, .main-nav a:active, .footer-nav a:active, .brand:hover:active, .main-nav a:hover:active, .footer-nav a:hover:active {
+  transform: translateY(1px) scale(.93) !important;
+  opacity: .72 !important;
+  transition-duration: .08s !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gc-dock .team-fab:active, .menu-btn:active, .team-modal__close:active, .gcw__x:active, .rc-close:active, .rc-remove:active,
+  .btn--primary.btn--block:active, .gcw__tabs button:active, .gcw__chips button:active,
+  .ch__opt:active, .ch__theme:active, .team__link:active, .gc-visitors.is-on:active, .brand:active, .main-nav a:active, .footer-nav a:active { transform: none !important; }
+}
