@@ -130,3 +130,21 @@
     }
   });
 })();
+
+/* Revisi 195 - tombol "Support me": tahan tampilan "tertekan" sekitar 0,17 detik sebelum tautan dibuka di tab baru.
+   Tanpa ini, tab baru langsung terbuka dan efek tertekan nyaris tidak sempat terlihat.
+   Klik dengan Ctrl/Shift/Cmd atau tombol tengah tetap bekerja seperti biasa. */
+(function () {
+  'use strict';
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a.team__link') : null;
+    if (!a || a.__gcGo || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    a.classList.add('is-pressed');
+    setTimeout(function () {
+      a.classList.remove('is-pressed');
+      a.__gcGo = true;
+      try { a.click(); } finally { a.__gcGo = false; }
+    }, 170);
+  }, true);
+})();
