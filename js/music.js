@@ -155,19 +155,32 @@
     /* Revisi 182 - tidak ada fitur mute: musik yang sudah menyala tidak bisa dimatikan lewat tombol.
        Klik tombol (saat musik menyala) hanya membuka pengatur volume; untuk menyunyikan, geser volume ke 0.
        Klik pertama (musik belum menyala, mis. browser memblokir suara otomatis) tetap menyalakan musik. */
-    if (wanted) {
-      btn.classList.add('is-open');
-      clearTimeout(volTimer);
-      volTimer = setTimeout(function () { btn.classList.remove('is-open'); }, 4000);
-      return;
-    }
+    if (wanted) { keepOpen(); return; }
     wanted = true;
     pausedByVideo = false;
     render();
     persist();
     start();
   });
-  var volTimer = 0;
+  /* Revisi 197 - pengatur volume tidak menutup sendiri saat sedang digeser.
+     Dulu penutupnya hitung mundur 4 detik sejak tombol disentuh, tidak peduli penggeser masih dipakai.
+     Sekarang hitungan diulang setiap kali penggeser disentuh/digeser, dan tidak menutup selama jari/mouse masih menahan penggeser.
+     Penanda data-busy dibaca js/dock.js supaya penutup di sana (hitung mundur dan gulir layar) juga menunggu. */
+  var volTimer = 0, dragging = false;
+  function keepOpen() {
+    btn.classList.add('is-open');
+    btn.setAttribute('data-busy', '1');
+    clearTimeout(volTimer);
+    if (!dragging) volTimer = setTimeout(function () { btn.classList.remove('is-open'); btn.removeAttribute('data-busy'); }, 4000);
+  }
+  function dragStart() { dragging = true; keepOpen(); }
+  function dragEnd() { if (dragging) { dragging = false; keepOpen(); } }
+  vol.addEventListener('pointerdown', dragStart);
+  vol.addEventListener('touchstart', dragStart, { passive: true });
+  ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'blur'].forEach(function (n) { window.addEventListener(n, dragEnd, true); });
+  ['input', 'change', 'keydown', 'pointermove', 'touchmove'].forEach(function (n) {
+    range.addEventListener(n, function () { if (n === 'pointermove' && !dragging) return; keepOpen(); }, { passive: true });
+  });
 
   /* Revisi 135 - tombol HOME / SHOP di opening menyalakan musik otomatis.
      Status musik (nyala/mati) diingat selama kunjungan, jadi halaman Shop ikut memutar musik begitu dibuka.

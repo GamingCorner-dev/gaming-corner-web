@@ -10,7 +10,10 @@
 
   function closeAll() {
     clearTimeout(timer);
-    Array.prototype.forEach.call(document.querySelectorAll(SEL), function (b) { b.classList.remove('is-open'); });
+    Array.prototype.forEach.call(document.querySelectorAll(SEL), function (b) {
+      if (b.getAttribute('data-busy') === '1') return;   /* Revisi 197: volume sedang digeser, jangan ditutup */
+      b.classList.remove('is-open');
+    });
   }
   function hold() { clearTimeout(timer); timer = setTimeout(closeAll, HOLD); }
 
