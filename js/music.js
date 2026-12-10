@@ -23,6 +23,40 @@
   audio.preload = 'none';
   audio.volume = 0;
 
+  /* Revisi 196 - volume lewat Web Audio (GainNode).
+     Di iPhone/iPad (Safari), audio.volume diabaikan: lagu selalu berbunyi penuh walau penggeser sudah di bawah.
+     Karena itu suara disalurkan lewat 'gain node' yang bekerja di semua browser (HP dan PC).
+     Dibuat saat pengunjung menyentuh/mengeklik layar (syarat browser agar audio boleh jalan). */
+  var level = 0, ctx = null, gnode = null, routed = false;
+  function setLevel(v) {
+    level = Math.max(0, Math.min(1, v));
+    if (routed && gnode) {
+      try { gnode.gain.cancelScheduledValues(0); } catch (e) {}
+      gnode.gain.value = level;
+    } else { audio.volume = level; }
+  }
+  function ensureGraph(fromGesture) {
+    if (routed) { if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} } return; }
+    /* dibuat hanya saat pengunjung baru saja menyentuh/mengeklik; kalau dibuat tanpa itu, browser menahannya (suara bisa hilang) */
+    var active = fromGesture || (navigator.userActivation && navigator.userActivation.isActive);
+    if (!active) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      ctx = new AC();
+      var src = ctx.createMediaElementSource(audio);
+      gnode = ctx.createGain();
+      gnode.gain.value = level;
+      src.connect(gnode); gnode.connect(ctx.destination);
+      audio.volume = 1;      // volume sebenarnya diatur oleh gain node
+      routed = true;
+      if (ctx.state === 'suspended') ctx.resume();
+    } catch (e) { routed = false; ctx = null; gnode = null; }
+  }
+  ['click', 'touchend', 'keydown'].forEach(function (n) {
+    document.addEventListener(n, function () { ensureGraph(true); }, true);
+  });
+
   // pembungkus 'music-btn' berisi: tombol nyala/mati + pengatur volume (volume hanya terlihat saat musik menyala)
   var btn = document.createElement('div');
   btn.className = 'music-btn';
@@ -59,7 +93,8 @@
     VOLUME = range.value / 100;
     paintVol();
     clearInterval(fadeTimer);
-    if (wanted && !audio.paused) audio.volume = gain();
+    ensureGraph(true);
+    if (wanted && !audio.paused) setLevel(gain());
     try { localStorage.setItem('gcMusicVol', String(VOLUME)); } catch (e) {}
   });
 
@@ -69,10 +104,10 @@
 
   function fadeTo(target, done) {
     clearInterval(fadeTimer);
-    var start = audio.volume, t0 = Date.now();
+    var start = level, t0 = Date.now();
     fadeTimer = setInterval(function () {
       var k = Math.min(1, (Date.now() - t0) / FADE_MS);
-      audio.volume = Math.max(0, Math.min(1, start + (target - start) * k));
+      setLevel(start + (target - start) * k);
       if (k >= 1) { clearInterval(fadeTimer); if (done) done(); }
     }, 30);
   }
@@ -103,6 +138,7 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) savePos(); });
 
   function start() {
+    ensureGraph();
     applyPos();
     var p = audio.play();
     if (p && p.then) {
@@ -114,6 +150,7 @@
   }
 
   btn.addEventListener('click', function (e) {
+    ensureGraph(true);
     if (vol.contains(e.target)) return;   // menggeser volume tidak mematikan musik
     /* Revisi 182 - tidak ada fitur mute: musik yang sudah menyala tidak bisa dimatikan lewat tombol.
        Klik tombol (saat musik menyala) hanya membuka pengatur volume; untuk menyunyikan, geser volume ke 0.
