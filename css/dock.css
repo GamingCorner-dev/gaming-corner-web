@@ -170,18 +170,29 @@ html.team-open .gc-dock .team-fab svg { animation: none !important; }   /* ikon 
   transition-duration: .08s !important;
 }
 /* B */
-.btn--primary.btn--block, .gcw__tabs button, .gcw__chips button, .ch__opt, .ch__theme, .team__link, .gc-visitors.is-on {
+.btn--primary.btn--block, .gcw__tabs button, .gcw__chips button, .ch__opt, .ch__theme, .gc-visitors.is-on {
   transition: transform .3s cubic-bezier(.2, .9, .3, 1.5), box-shadow .3s ease, border-color .3s ease, background-color .2s ease, opacity .6s ease !important;
 }
 .btn--primary.btn--block:active, .btn--primary.btn--block:hover:active,
 .gcw__tabs button:active, .gcw__tabs button:hover:active, .gcw__chips button:active, .gcw__chips button:hover:active,
 .ch__opt:active, .ch__opt:hover:active, .ch__theme:active, .ch__theme:hover:active,
-.team__link:active, .team__link:hover:active, .gc-visitors.is-on:active, .gc-visitors.is-on:hover:active {
+.gc-visitors.is-on:active, .gc-visitors.is-on:hover:active {
   transform: translateY(2px) scale(.94) !important;
   border-color: var(--gold, #e8be6e) !important;
   box-shadow: inset 0 3px 8px rgba(0, 0, 0, .55) !important;
   filter: brightness(.88);
   transition-duration: .08s !important;
+}
+/* B2 - tombol "Support me" di pop up staff: efek tertekan dibuat lebih jelas, dan ditahan sekitar 0,17 detik
+   (js/team-popup.js) supaya tetap terlihat sebelum tab baru terbuka */
+.team__link { transition: transform .12s ease-out, box-shadow .12s ease-out, border-color .12s ease-out, background-color .12s ease-out, color .12s ease-out !important; -webkit-tap-highlight-color: transparent; }
+.team__link:active, .team__link:hover:active, .team__link.is-pressed, .team__link.is-pressed:hover {
+  transform: translateY(2px) scale(.96, .86) !important;
+  background-color: rgba(232, 190, 110, .30) !important;
+  color: var(--gold, #e8be6e) !important;
+  border-color: var(--gold, #e8be6e) !important;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, .65) !important;
+  filter: brightness(.9);
 }
 /* C */
 .brand, .main-nav a, .footer-nav a { transition: transform .3s cubic-bezier(.2, .9, .3, 1.5), opacity .2s ease !important; -webkit-tap-highlight-color: transparent; }
@@ -194,5 +205,5 @@ html.team-open .gc-dock .team-fab svg { animation: none !important; }   /* ikon 
 @media (prefers-reduced-motion: reduce) {
   .gc-dock .team-fab:active, .menu-btn:active, .team-modal__close:active, .gcw__x:active, .rc-close:active, .rc-remove:active,
   .btn--primary.btn--block:active, .gcw__tabs button:active, .gcw__chips button:active,
-  .ch__opt:active, .ch__theme:active, .team__link:active, .gc-visitors.is-on:active, .brand:active, .main-nav a:active, .footer-nav a:active { transform: none !important; }
+  .ch__opt:active, .ch__theme:active, .gc-visitors.is-on:active, .brand:active, .main-nav a:active, .footer-nav a:active { transform: none !important; }
 }
