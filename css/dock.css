@@ -207,3 +207,32 @@ html.team-open .gc-dock .team-fab svg { animation: none !important; }   /* ikon 
   .btn--primary.btn--block:active, .gcw__tabs button:active, .gcw__chips button:active,
   .ch__opt:active, .ch__theme:active, .gc-visitors.is-on:active, .brand:active, .main-nav a:active, .footer-nav a:active { transform: none !important; }
 }
+
+/* ---------- Revisi 198: tulisan tidak tertimpa tombol melayang ----------
+   Tiga tombol bulat di kiri (bintang, staff, musik) kini punya lajur sendiri: isi halaman digeser
+   ke kanan di layar yang sempit, jadi tulisan tidak lagi berada di bawah tombol.
+   Di bagian paling bawah (footer) ada jarak ekstra supaya tulisan berhenti di atas tombol chat & bar Discord. */
+@media (max-width: 1360px) {
+  main .container:not(.shop-wrap), .site-footer .container { padding-left: 62px; }
+  .shop-wrap { padding-left: 42px; }          /* halaman Shop & Games: kotaknya sudah menjorok 20px dari tepi */
+}
+@media (max-width: 720px) {
+  main .container:not(.shop-wrap), .site-footer .container { padding-left: 58px; padding-right: 14px; }
+  .shop-wrap { padding-left: 38px; }
+  .site-footer .footer-inner { padding-bottom: 104px; }
+}
+
+/* Revisi 198b - tombol customer service pindah ke deretan tombol kiri (paling bawah, di bawah tombol musik),
+   ukurannya disamakan dengan tombol lain. Sisi kanan layar jadi bebas: tidak ada lagi tombol yang menutupi gambar/tulisan.
+   Jendela chat membuka ke atas dari tombolnya, melebar ke kanan. (!important: file chat-widget.css dimuat setelah file ini) */
+html body .gcw { right: auto !important; left: 12px !important; bottom: calc(18px + env(safe-area-inset-bottom)) !important; z-index: 61; }
+.gcw .gcw__fab { width: 42px; height: 42px; margin-left: 0; }
+.gcw .gcw__fab svg { width: 20px; height: 20px; }
+.gcw .gcw__panel { right: auto; left: 0; bottom: 54px; transform-origin: bottom left; }
+html body .gc-dock { bottom: calc(18px + 42px + 10px + env(safe-area-inset-bottom)); }
+@media (max-width: 720px) {
+  html body .gcw { left: 10px !important; bottom: 88px !important; }
+  .gcw .gcw__fab { width: 40px; height: 40px; }
+  .gcw .gcw__panel { bottom: 52px; width: min(340px, calc(100vw - 20px)); }
+  html body .gc-dock { bottom: 137px; }
+}
