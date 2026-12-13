@@ -72,6 +72,7 @@
   var FS = [
     'precision ' + PREC + ' float;',
     'uniform vec2 uRes;uniform float uT,uIn,uP,uLogoOn,uQ,uAS;uniform vec2 uM;uniform vec3 uKP,uKR;uniform vec2 uSh;',
+    'uniform float uSc,uOpen;uniform vec3 uTint,uSF,uSR,uSU;vec3 gSky;',
     'uniform vec3 uCP,uCF,uCR,uCU;uniform float uF;',
     'uniform sampler2D uLogo,uScr;',
     'const vec3 GOLD=vec3(1.,.80,.42);',
@@ -190,9 +191,11 @@
     '  if(dd.x<1.17&&dd.y<.67){',
     '   if(dd.x<1.12&&dd.y<.62){',
     '    vec2 su=vec2(p.x/2.24+.5,(p.z+.12)/1.24+.5);',
-    '    vec3 s=texture2D(uScr,su).rgb;',
+    '    float gq=uOpen*.56;float ex=abs(su.x-.5)-gq;',
+    '    if(ex<0.){c=gSky*.95+GOLD*.5*exp(ex*30.)*uOpen;}',
+    '    else{su.x+=su.x<.5?gq:-gq;vec3 s=texture2D(uScr,su).rgb;',
     '    s*=.94+.06*sin(gl_FragCoord.y*1.6);',
-    '    c=s*(1.05+.35*uP)+sp*.12;',
+    '    c=s*(1.05+.35*uP)+sp*.12;c+=GOLD*.9*exp(-ex*60.)*uOpen*(.4+.6*uOpen);}',
     '   } else c=vec3(.008,.008,.01)+sp*.3;',
     '  } else {float edge=length(max(dd-vec2(1.17,.67),0.));c+=GOLD*.20*exp(-edge*7.)*uIn;}',
     ' }',
@@ -267,24 +270,24 @@
     'void main(){',
     ' vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;',
     ' vec3 rd=normalize(uv.x*uCR+uv.y*uCU+uF*uCF);vec3 ro=uCP;',
-    ' vec3 col=bg(rd);float tb=1e9;',
+    ' vec3 col=bg(rd);float tb=1e9;vec3 rdS=normalize(uv.x*uSR+uv.y*uSU+uF*uSF);gSky=bg(rdS);',
     /* batas kotak stik */
     ' vec3 bmin=vec3(-2.6,-.1,-1.3),bmax=vec3(2.6,.95,1.95);',
     ' vec3 inv=1./rd;vec3 t0=(bmin-ro)*inv,t1=(bmax-ro)*inv;vec3 tmn=min(t0,t1),tmx=max(t0,t1);',
     ' float tn=max(max(tmn.x,tmn.y),max(tmn.z,0.)),tf=min(min(tmx.x,tmx.y),tmx.z);',
     ' vec3 C=vec3(0.,1.78+uP*0.+sin(uT*.9)*.05,0.);',
     ' C.y+=3.2*smoothstep(0.,.55,uP)+(1.-uIn)*(-1.3);C+=uKP;',
-    ' if(tf>tn){',
+    ' if(tf>tn&&uSc<.999){',
     '  float t=tn;vec2 h=vec2(1.,0.);bool hit=false;',
     '  for(int i=0;i<80;i++){h=map(ro+rd*t);if(h.x<.0025){hit=true;break;}t+=h.x*.92;if(t>tf)break;}',
     '  if(hit&&t<tb){col=pad(ro+rd*t,rd,h,C);tb=t;}',
     ' }',
-    ' float tL;vec4 lg=logo(ro,rd,C,tL);',
+    ' float tL=1e9;vec4 lg=vec4(0.);if(uSc<.999)lg=logo(ro,rd,C,tL);',
     ' if(lg.a>.5&&tL<tb){col=lg.rgb;}',
     ' col*=smoothstep(0.,.35,uIn);',
     ' col+=GOLD*.06*exp(-length(uv)*2.2)*uIn;',
     ' col*=1.-.45*smoothstep(.45,1.25,length(uv*vec2(.85,1.)));',
-    ' col=col/(1.+col*.28)*1.12;',
+    ' col=mix(col,gSky,uSc);col*=uTint;col=col/(1.+col*.28)*1.12;',
     ' col+=(bayer(gl_FragCoord.xy)-.5)*.03;',
     ' gl_FragColor=vec4(col,1.);}'
   ].join('\n');
@@ -303,7 +306,7 @@
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   var loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   var U = {};
-  ['uRes', 'uT', 'uIn', 'uP', 'uLogoOn', 'uQ', 'uAS', 'uKP', 'uKR', 'uSh', 'uM', 'uCP', 'uCF', 'uCR', 'uCU', 'uF', 'uLogo', 'uScr'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+  ['uRes', 'uT', 'uIn', 'uP', 'uLogoOn', 'uQ', 'uAS', 'uKP', 'uKR', 'uSh', 'uM', 'uCP', 'uCF', 'uCR', 'uCU', 'uF', 'uLogo', 'uScr', 'uSc', 'uOpen', 'uSF', 'uSR', 'uSU', 'uTint'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
 
   function mkTex(unit) {
     var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -336,7 +339,7 @@
 
   /* isi layar stik */
   function drawScreen() {
-    var c = document.createElement('canvas'); c.width = 2048; c.height = 1152; var x = c.getContext('2d');
+    var c = document.createElement('canvas'); c.width = 2048; c.height = 1152; var x = c.getContext('2d'); window.__gScr = c;
     var logoImg = null, fontOk = false;
     /* seluruh layar digambar ulang dari nol setiap kali (supaya teks tidak numpuk dobel) */
     function paint() {
@@ -391,7 +394,7 @@
     }
     return [P, R];
   }
-  var S = { p: 0, pT: 0, mx: 0, my: 0, mxT: 0, myT: 0, t: 0, intro: 0, q: 0.7, W: 0, H: 0, frozen: false, done: false, dest: 'home', kickType: -1, kickT: 9, kickIdx: 0, cam: null };
+  var S = { p: 0, pT: 0, mx: 0, my: 0, mxT: 0, myT: 0, t: 0, intro: 0, q: 0.7, W: 0, H: 0, frozen: false, done: false, dest: 'home', skip: false, dp: 0, kickType: -1, kickT: 9, kickIdx: 0, cam: null };
   var need = true;
   function resize() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2), r = cv.getBoundingClientRect();
@@ -402,7 +405,7 @@
   }
   function draw() {
     resize();
-    var asp = S.W / S.H, e = ease(S.p);
+    var asp = S.W / S.H, P = S.p, e = ease(Math.min(P, 1)), scn = P > 1.0005;
     var yaw = S.mx * 3.14159 * (1 - sstep(0, 0.5, e)), pit = 0.52 + (S.my < 0 ? S.my * 0.95 : S.my * 0.78) * (1 - e);
     var D0 = Math.max(8.6, 9.8 / asp);
     var t0 = [0, 1.0, 0.1];
@@ -413,6 +416,15 @@
     var up0 = norm([mix(0, 0, e), mix(1, 0, e), mix(0, -1, e)]);
     var fwd = norm(sub(tgt, pos));
     var right = norm(cross(fwd, up0)); var up = cross(right, fwd);
+    /* Revisi 200 v2: kamera adegan (ruang galaxy) selalu dihitung; layar terbelah di dalam shader mengikuti scroll */
+    var yw = (Math.max(P, 1) - 1) * 0.32 + Math.sin(S.t * 0.12) * 0.06 + S.mx * 0.22, pt = -0.38 + Math.sin(Math.max(P, 1) * 0.7) * 0.08 - S.my * 0.12;
+    var sF = norm([Math.sin(yw) * Math.cos(pt), Math.sin(pt), -Math.cos(yw) * Math.cos(pt)]), sR = norm(cross(sF, [0, 1, 0])), sU = cross(sR, sF);
+    gl.uniform3f(U.uSF, sF[0], sF[1], sF[2]); gl.uniform3f(U.uSR, sR[0], sR[1], sR[2]); gl.uniform3f(U.uSU, sU[0], sU[1], sU[2]);
+    var sc = sstep(0.93, 1.0, P);
+    gl.uniform1f(U.uOpen, sstep(0.28, 0.98, Math.min(P, 1)));
+    if (scn) { pos = [0, 0, 0]; fwd = sF; right = sR; up = sU; }
+    var tnt = scn && window.__gScn ? window.__gScn.tint(P) : [1, 1, 1];
+    gl.uniform1f(U.uSc, sc); gl.uniform3f(U.uTint, tnt[0], tnt[1], tnt[2]);
     var kp = kickPose(S.kickType, S.kickT); gl.uniform3f(U.uKP, kp[0][0], kp[0][1], kp[0][2]); gl.uniform3f(U.uKR, kp[1][0], kp[1][1], kp[1][2]);
     gl.uniform2f(U.uSh, S.kickType === 3 ? S.kickT : -1, Math.min(1, 0.45 + (S.W / S.H) * 0.55));
     S.cam = { pos: pos, right: right, up: up, fwd: fwd, asp: asp, kp: kp[0] };
@@ -421,6 +433,7 @@
     gl.uniform3f(U.uCP, pos[0], pos[1], pos[2]); gl.uniform3f(U.uCF, fwd[0], fwd[1], fwd[2]);
     gl.uniform3f(U.uCR, right[0], right[1], right[2]); gl.uniform3f(U.uCU, up[0], up[1], up[2]); gl.uniform1f(U.uF, 1.7);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (window.__gScn) window.__gScn.update(P, S);
     /* tampilan HTML ikut: tombol memudar saat kamera masuk */
     gate.style.setProperty('--gp', e.toFixed(4)); gate.classList.toggle('is-diving', e > 0.02);
   }
@@ -433,12 +446,20 @@
     if (act && btn) btn.click(); else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
   }
   var anim = null;
+  function nS() { return window.__gScn ? window.__gScn.N : 0; }
+  function pMax() { return nS() ? nS() + 1.6 : 1; }
+  function snapTarget() {   /* sesudah layar terbelah: berhenti tepat di tengah adegan terdekat, mengikuti arah scroll */
+    var b = Math.floor(S.pT), f = S.pT - b, t = S.dp >= 0 ? (f > 0.18 ? b + 1 : b) : (f < 0.82 ? b : b + 1);
+    return Math.min(S.pT > nS() + 1.25 ? pMax() : t, pMax());
+  }
+  var snapT = 0;
+  function snapSoon(ms) { clearTimeout(snapT); snapT = setTimeout(function () { if (S.pT > 1 && !anim) diveTo(snapTarget(), 520); }, ms); }
   function diveTo(v, ms) { var a = S.pT, t0 = performance.now(); anim = { a: a, v: v, t0: t0, ms: ms }; }
-  window.addEventListener('wheel', function (ev) { if (!document.body.contains(gate)) return; anim = null; S.dest = 'home'; S.pT = Math.max(0, Math.min(1, S.pT + ev.deltaY * 0.0011)); ev.preventDefault(); }, { passive: false });
+  window.addEventListener('wheel', function (ev) { if (!document.body.contains(gate)) return; anim = null; S.dest = 'home'; S.skip = false; S.dp = ev.deltaY; S.pT = Math.max(0, Math.min(pMax(), S.pT + ev.deltaY * 0.0011 * (S.pT >= 1 ? 1.35 : 1))); snapSoon(170); ev.preventDefault(); }, { passive: false });
   var coarse = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches), lastIn = performance.now(), ty = null;
-  window.addEventListener('touchstart', function (ev) { if (!document.body.contains(gate)) { ty = null; return; } if (ev.target.closest && ev.target.closest('.gc-pill')) return; ty = ev.touches[0].clientY; lastIn = performance.now(); S.mxT = (ev.touches[0].clientX / window.innerWidth) * 2 - 1; S.myT = (ev.touches[0].clientY / window.innerHeight) * 2 - 1; }, { passive: true });
-  window.addEventListener('touchmove', function (ev) { if (ty == null) return; if (!document.body.contains(gate)) { ty = null; return; } var y = ev.touches[0].clientY; lastIn = performance.now(); S.mxT = (ev.touches[0].clientX / window.innerWidth) * 2 - 1; S.myT = (y / window.innerHeight) * 2 - 1; anim = null; S.dest = 'home'; S.pT = Math.max(0, Math.min(1, S.pT + (ty - y) * 0.0026)); ty = y; ev.preventDefault(); }, { passive: false });
-  window.addEventListener('touchend', function () { ty = null; if (S.pT > 0.35 && S.pT < 1) diveTo(1, 900); else if (S.pT <= 0.35 && S.pT > 0) diveTo(0, 500); }, { passive: true });
+  window.addEventListener('touchstart', function (ev) { if (!document.body.contains(gate)) { ty = null; return; } var pl = ev.target.closest && ev.target.closest('.gc-pill'); if (pl && !pl.closest('.gc-sc')) return; ty = ev.touches[0].clientY; lastIn = performance.now(); S.mxT = (ev.touches[0].clientX / window.innerWidth) * 2 - 1; S.myT = (ev.touches[0].clientY / window.innerHeight) * 2 - 1; }, { passive: true });
+  window.addEventListener('touchmove', function (ev) { if (ty == null) return; if (!document.body.contains(gate)) { ty = null; return; } var y = ev.touches[0].clientY; lastIn = performance.now(); S.mxT = (ev.touches[0].clientX / window.innerWidth) * 2 - 1; S.myT = (y / window.innerHeight) * 2 - 1; anim = null; S.dest = 'home'; S.skip = false; S.dp = ty - y; S.pT = Math.max(0, Math.min(pMax(), S.pT + (ty - y) * (S.pT >= 1 ? 0.0032 : 0.0026))); ty = y; ev.preventDefault(); }, { passive: false });
+  window.addEventListener('touchend', function () { ty = null; if (S.pT > 0.35 && S.pT < 1) diveTo(1, 900); else if (S.pT <= 0.35 && S.pT > 0) diveTo(0, 500); else if (S.pT > 1) diveTo(snapTarget(), 520); }, { passive: true });
   window.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'touch') return; lastIn = performance.now(); S.mxT = (ev.target.closest && ev.target.closest('.gc-pill, .gc-gate__scroll')) ? 0 : (ev.clientX / window.innerWidth) * 2 - 1; S.myT = (ev.clientY / window.innerHeight) * 2 - 1; });
   /* klik / tap di badan logo = dorongan (kiri -> kanan -> tengah -> ulang) */
   function hitLogo(cx, cy) {
@@ -463,9 +484,9 @@
   /* HP: logo ikut miring saat jari menyentuh / HP dimiringkan (Android); kalau tidak ada gerakan, logo bergoyang pelan sendiri */
   window.addEventListener('deviceorientation', function (ev) { if (!coarse || ev.gamma == null || ev.beta == null) return; lastIn = performance.now(); S.mxT = Math.max(-1, Math.min(1, ev.gamma / 50)); S.myT = Math.max(-1, Math.min(1, (ev.beta - 50) / 25)); });
   var homeBtn = gate.querySelector('[data-gate="home"]'), shopBtn = gate.querySelector('[data-gate="shop"]');
-  if (homeBtn) homeBtn.addEventListener('click', function () { S.dest = 'home'; diveTo(1, 1800); });
+  if (homeBtn) homeBtn.addEventListener('click', function () { S.dest = 'home'; S.skip = true; diveTo(1, 1800); });
   if (shopBtn) shopBtn.addEventListener('click', function () { S.dest = 'shop'; diveTo(1, 1800); });   /* Shop: animasi masuk layar stik sama seperti Home, lalu membuka halaman Shop */
-  var cue = gate.querySelector('.gc-gate__scroll'); if (cue) cue.addEventListener('click', function () { diveTo(1, 1700); });
+  var cue = gate.querySelector('.gc-gate__scroll'); if (cue) cue.addEventListener('click', function () { S.skip = false; if (nS()) diveTo(2, 2600); else diveTo(1, 1700); });
 
   /* ---------- loop ---------- */
   var last = performance.now(), slow = 0, fast = 0, started = performance.now();
@@ -484,14 +505,17 @@
     if (dt > 0.034) { slow++; fast = 0; } else { fast++; if (slow > 0 && fast > 30) slow--; }
     if (slow > 24 && S.q > 0.36) { S.q = Math.max(0.36, S.q * 0.82); slow = 0; }
     if (S.p > 0.985 && S.dest === 'shop' && !S.done) { S.done = true; var sb = intro.querySelector('.gc-intro__shopbtn'); if (sb) sb.click(); else window.location.href = 'shop.html'; }
-    if (S.p > 0.985 && !S.fading && S.dest !== 'shop') { S.fading = true; intro.style.transition = 'opacity .6s ease'; intro.style.opacity = '0'; setTimeout(function () { if (S.p > 0.95) leave(); else S.fading = false; }, 620); }
-    if (S.p < 0.9 && S.fading && !S.done) { S.fading = false; intro.style.opacity = '1'; }
+    var LV = nS() ? nS() + 1.5 : 0.985;
+    var want = nS() ? (S.skip ? S.p > 0.985 : S.p > LV) : S.p > 0.985;
+    if (want && !S.fading && S.dest !== 'shop') { S.fading = true; intro.style.transition = 'opacity .6s ease'; intro.style.opacity = '0'; setTimeout(function () { if (S.skip || !nS() ? S.p > 0.95 : S.p > LV - 0.1) leave(); else S.fading = false; }, 620); }
+    if (S.fading && !S.done && (S.skip || !nS() ? S.p < 0.9 : S.p < LV - 0.3)) { S.fading = false; intro.style.opacity = '1'; }
     requestAnimationFrame(frame);
   }
   intro.classList.add('gc-intro--3d');
   window.__gate = {
     S: S,
     render: function (p, mx, my, t, intro01, q, kt, ktime) { S.frozen = true; S.kickType = kt == null ? -1 : kt; S.kickT = ktime || 0; S.p = p; S.pT = p; S.mx = mx || 0; S.my = my || 0; S.t = t || 0; S.intro = intro01 == null ? 1 : intro01; if (q) S.q = q; draw(); },
+    enterHome: function (cb) { if (S.fading || S.done) return; S.skip = true; S.fading = true; intro.style.transition = 'opacity .6s ease'; intro.style.opacity = '0'; setTimeout(function () { leave(); if (cb) cb(); }, 620); },
     err: function () { return window.__gateErr || null; }
   };
   requestAnimationFrame(frame);
