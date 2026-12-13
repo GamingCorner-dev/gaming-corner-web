@@ -1,0 +1,97 @@
+/* Revisi 200 - opening: layar stik terbelah dua, lalu adegan-adegan isi Page 1 yang bisa di-scroll maju-mundur */
+.gc-sc { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; visibility: hidden; font-family: 'Manrope', system-ui, sans-serif; color: #F3EEE4; }
+.gc-sc.is-on { visibility: visible; }
+.gc-sc__s { perspective: 1100px; perspective-origin: 50% 46%; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: clamp(24px, 5vw, 80px); padding: 76px 7vw 84px; visibility: hidden; }
+.gc-sc__s--rev { flex-direction: row-reverse; }
+.gc-sc__s.is-vis { visibility: visible; }
+.gc-sc__s.is-act a, .gc-sc__s.is-act button, .gc-sc__s.is-act .gc-sc__chip { pointer-events: auto; }
+
+.gc-sc__head { position: relative; z-index: 100; flex: 0 1 44%; max-width: 540px; will-change: transform, opacity; }
+.gc-sc__s--solo .gc-sc__head { flex: 0 1 auto; max-width: 780px; text-align: center; }
+.gc-sc__k { margin: 0 0 10px; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: #E8C27A; font-weight: 700; }
+.gc-sc__h { margin: 0; font: 800 clamp(2.1rem, 5.4vw, 4.8rem)/1.03 'Oxanium', 'Manrope', sans-serif; letter-spacing: -.01em; text-shadow: 0 4px 30px rgba(0, 0, 0, .5); }
+.gc-sc__p { margin: 16px 0 0; font-size: clamp(.92rem, 1.25vw, 1.08rem); line-height: 1.55; color: rgba(243, 238, 228, .82); max-width: 46ch; }
+.gc-sc__s--solo .gc-sc__p { margin-left: auto; margin-right: auto; }
+.gc-sc__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.gc-sc__s--solo .gc-sc__chips { justify-content: center; }
+.gc-sc__chip { height: 38px; padding: 0 16px; font-size: .86rem; cursor: default; }
+.gc-sc__btn { margin-top: 22px; }
+.gc-sc__cards { flex: 1 1 50%; max-width: 640px; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 14px; align-content: center; align-items: start; transform-style: preserve-3d; will-change: transform, opacity; --sh: 50%; }
+.gc-sc__card { position: relative; aspect-ratio: var(--ar, 4 / 3); border-radius: 18px; padding: 7px; background: linear-gradient(135deg, rgba(255,240,200,.20), rgba(120,150,255,.07) 40%, rgba(255,214,140,.14)); border: 1px solid rgba(255,235,190,.55); backdrop-filter: blur(6px); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 0 0 1px rgba(255,255,255,.12), inset 0 -10px 24px rgba(232,194,122,.14), 1px 1px 0 #7d6334, 2px 2px 0 #6a5229, 3px 3px 0 #574320, 4px 4px 0 #453418, 5px 5px 0 #352812, 6px 6px 0 #251c0c, 14px 22px 36px rgba(0,0,0,.55), 0 0 0 1px rgba(232,194,122,.25); overflow: hidden; transform: translateZ(0); }
+.gc-sc__card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(105deg, transparent calc(var(--sh, 50%) - 22%), rgba(255,255,255,.34) var(--sh, 50%), transparent calc(var(--sh, 50%) + 14%)), linear-gradient(160deg, rgba(255,255,255,.22), transparent 28%); mix-blend-mode: screen; }
+.gc-sc__card img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 12px; }
+.gc-sc__card--fit img { object-fit: contain; padding: 10px; }
+.gc-sc__card--qr { background: #fff; } .gc-sc__card--qr::after { display: none; } .gc-sc__card--qr img { object-fit: contain; padding: 4px; border-radius: 0; }
+.gc-sc__card--small { width: min(280px, 34vh); max-width: 100%; justify-self: center; }
+.gc-sc__card--logo { background: none; border: 0; box-shadow: none; backdrop-filter: none; padding: 0; max-width: min(300px, 34vh); margin: 0 auto; border-radius: 0; overflow: visible; } .gc-sc__card--logo::after { display: none; } .gc-sc__card--logo img { object-fit: contain; filter: none; border-radius: 0; }
+.gc-sc__dots { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 9px; opacity: 0; transition: opacity .3s ease; }
+.gc-sc__dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(243, 238, 228, .35); transition: background .25s ease, transform .25s ease; }
+.gc-sc__dots i.on { background: #E8C27A; transform: scale(1.5); box-shadow: 0 0 8px #E8C27A; }
+.gc-sc__skip { position: absolute; top: 16px; right: 18px; height: 38px; padding: 0 16px; font-size: .8rem; opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.gc-sc.is-scn .gc-sc__skip { opacity: 1; pointer-events: auto; }
+.gc-sc.is-scn .gc-sc__dots { opacity: 1; }
+.gc-sc__hint { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(243, 238, 228, .65); opacity: 0; transition: opacity .3s ease; }
+.gc-sc.is-scn .gc-sc__hint { opacity: 1; }
+.gc-sc__hint::after { content: ""; display: block; width: 1px; height: 16px; margin: 6px auto 0; background: linear-gradient(#E8C27A, transparent); }
+@media (max-width: 720px), (max-aspect-ratio: 1/1) {
+  .gc-sc__s { flex-direction: column; justify-content: center; gap: 22px; padding: 70px 22px 70px; }
+  .gc-sc__head, .gc-sc__s--solo .gc-sc__head { flex: 0 0 auto; max-width: none; width: 100%; text-align: center; }
+  .gc-sc__p { margin-left: auto; margin-right: auto; }
+  .gc-sc__chips { justify-content: center; }
+  .gc-sc__cards { flex: 0 0 auto; width: 100%; max-width: 420px; }
+  .gc-sc__h { font-size: clamp(1.9rem, 9vw, 2.8rem); }
+  .gc-sc__dots { right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .gc-sc__dots, .gc-sc__skip, .gc-sc__hint { transition: none; } }
+
+.gc-sc .gc-pill { flex: 0 0 auto; max-width: none; }
+.gc-sc .gc-sc__chip { height: 38px; padding: 0 16px; }
+.gc-sc .gc-sc__skip { position: absolute; }
+/* ---- v5: chips yang bisa diklik, kartu video, daftar donatur, ukuran per adegan ---- */
+.gc-sc__chips { list-style: none; }
+.gc-sc__chip--act { cursor: pointer; text-decoration: none; }
+.gc-sc__card--vid { padding: 6px; overflow: hidden; }
+.gc-sc__card--vid video { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 12px; background: #0b0805; }
+.gc-sc__card--donors { aspect-ratio: auto; padding: 18px 20px 14px; min-width: min(360px, 80vw); }
+.gc-sc__dk { margin: 0 0 8px; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: #E8C27A; font-weight: 700; }
+.gc-sc__dl { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gc-sc__dl li { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 12px; background: rgba(14, 11, 7, .5); border: 1px solid rgba(232, 194, 122, .28); }
+.gc-sc__dl li:nth-child(1) { border-color: rgba(255, 214, 120, .8); background: linear-gradient(90deg, rgba(232, 194, 122, .25), rgba(14, 11, 7, .5)); }
+.gc-sc__dr { width: 30px; height: 30px; display: grid; place-items: center; font: 800 .9rem 'Oxanium', 'Manrope', sans-serif; color: #1a1206; background: #E8C27A; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.gc-sc__dn { font-weight: 700; font-size: 1rem; color: #F3EEE4; }
+.gc-sc__da { font-weight: 700; font-size: .9rem; color: #E8C27A; white-space: nowrap; }
+/* ukuran PC */
+.gc-sc__card--tgi { width: min(340px, 42vh); }
+.gc-sc__card--qr.gc-sc__card--small { width: min(270px, 36vh); }
+.gc-sc__s--about .gc-sc__cards, .gc-sc__s--tour .gc-sc__cards { max-width: 560px; }
+.gc-sc__s--roblox .gc-sc__cards { max-width: 510px; }
+.gc-sc__s--games .gc-sc__cards { max-width: 620px; }
+.gc-sc__s--support .gc-sc__cards { max-width: 440px; }
+.gc-sc__s--tour .gc-sc__chips { flex-direction: column; align-items: flex-start; }
+.gc-sc__s--tour .gc-sc__chip { height: 40px; }
+@media (max-width: 720px), (max-aspect-ratio: 1/1) {
+  .gc-sc__s { gap: 0; padding: 70px 22px 70px; justify-content: center; }
+  .gc-sc__head { margin-bottom: 46px; }
+  .gc-sc__card--tgi { width: min(230px, 28vh); }
+  .gc-sc__card--qr.gc-sc__card--small { width: min(210px, 27vh); }
+  .gc-sc__s--about .gc-sc__cards, .gc-sc__s--tour .gc-sc__cards { max-width: 292px; }
+  .gc-sc__s--roblox .gc-sc__cards { width: 85%; }
+  .gc-sc__s--merch .gc-sc__cards { grid-template-columns: 1fr !important; width: 200px; }
+  .gc-sc__s--games .gc-sc__cards { width: 314px; gap: 10px; }
+  .gc-sc__s--tour .gc-sc__chips { align-items: center; }
+  .gc-sc__s--support .gc-sc__cards { width: min(292px, 100%); }
+  .gc-sc__card--donors { padding: 14px 14px 10px; min-width: 0; }
+  .gc-sc__dl li { padding: 7px 10px; }
+}
+
+/* layar HP pendek (mis. 360x640): semua tetap muat */
+@media (max-height: 700px) and (max-width: 720px), (max-height: 700px) and (max-aspect-ratio: 1/1) {
+    .gc-sc__head { margin-bottom: 30px; }
+    .gc-sc__s { padding: 66px 22px 44px; }
+    .gc-sc__s--merch .gc-sc__cards { width: 140px; gap: 10px; }
+    .gc-sc__s--roblox .gc-sc__cards { width: 72%; }
+    .gc-sc__s--support .gc-sc__p { display: none; }
+    .gc-sc__dl { gap: 5px; }
+    .gc-sc__dl li { padding: 4px 10px; }
+    .gc-sc__dk { margin-bottom: 5px; }
+  }
