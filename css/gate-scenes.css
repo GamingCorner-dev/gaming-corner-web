@@ -95,3 +95,8 @@
     .gc-sc__dl li { padding: 4px 10px; }
     .gc-sc__dk { margin-bottom: 5px; }
   }
+
+/* Rev 201: link-pills (<a>) keep readable text on hover (styles.css a:hover turned text pale gold on the pale gold fill) */
+.gc-gate a.gc-pill--solid, .gc-gate a.gc-pill--solid:hover, .gc-gate a.gc-pill--solid:focus-visible { color: #1a1206; }
+.gc-gate a.gc-pill--ghost { color: #F3EEE4; }
+.gc-gate a.gc-pill--ghost.is-hover, .gc-gate a.gc-pill--ghost:hover { color: #1a1206; }
