@@ -103,3 +103,8 @@
 
 /* Rev 202: logo GC adegan pertama digambar 3D oleh WebGL (sama seperti logo di opening); gambar datar disembunyikan tapi tetap jadi penentu posisi */
 .gc-sc__card--logo img { opacity: 0; }
+
+/* Rev 206: kotak video VD Tournament ~12% lebih kecil di PC saja; kolom tulisan tetap di tempatnya (kotak mengecil ke tengah kolomnya) */
+@media (min-width: 721px) and (min-aspect-ratio: 1/1) {
+  .gc-sc__s--tour .gc-sc__card { width: 88.4%; margin-left: auto; margin-right: auto; }
+}
