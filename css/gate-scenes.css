@@ -64,7 +64,7 @@
 .gc-sc__card--tgi { width: min(340px, 42vh); }
 .gc-sc__card--qr.gc-sc__card--small { width: min(270px, 36vh); }
 .gc-sc__s--about .gc-sc__cards, .gc-sc__s--tour .gc-sc__cards { max-width: 560px; }
-.gc-sc__s--roblox .gc-sc__cards { max-width: 510px; }
+.gc-sc__s--roblox .gc-sc__cards { max-width: 460px; }
 .gc-sc__s--games .gc-sc__cards { max-width: 620px; }
 .gc-sc__s--support .gc-sc__cards { max-width: 440px; }
 .gc-sc__s--tour .gc-sc__chips { flex-direction: column; align-items: flex-start; }
