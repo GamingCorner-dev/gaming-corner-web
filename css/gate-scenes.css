@@ -61,8 +61,8 @@
 .gc-sc__dn { font-weight: 700; font-size: 1rem; color: #F3EEE4; }
 .gc-sc__da { font-weight: 700; font-size: .9rem; color: #E8C27A; white-space: nowrap; }
 /* ukuran PC */
-.gc-sc__card--tgi { width: min(340px, 42vh); }
-.gc-sc__card--qr.gc-sc__card--small { width: min(270px, 36vh); }
+.gc-sc__card--tgi { width: min(374px, 46vh); }
+.gc-sc__card--qr.gc-sc__card--small { width: min(297px, 39.6vh); }
 .gc-sc__s--about .gc-sc__cards, .gc-sc__s--tour .gc-sc__cards { max-width: 560px; }
 .gc-sc__s--roblox .gc-sc__cards { max-width: 460px; }
 .gc-sc__s--games .gc-sc__cards { max-width: 620px; }
