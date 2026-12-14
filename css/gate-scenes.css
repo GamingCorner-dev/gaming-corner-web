@@ -108,3 +108,8 @@
 @media (min-width: 721px) and (min-aspect-ratio: 1/1) {
   .gc-sc__s--tour .gc-sc__card { width: 88.4%; margin-left: auto; margin-right: auto; }
 }
+
+/* Rev 208: logo GC (adegan pertama) ~12% lebih besar di PC saja */
+@media (min-width: 721px) and (min-aspect-ratio: 1/1) {
+  .gc-sc__card--logo { max-width: min(336px, 38vh); }
+}
