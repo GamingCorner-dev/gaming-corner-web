@@ -100,3 +100,6 @@
 .gc-gate a.gc-pill--solid, .gc-gate a.gc-pill--solid:hover, .gc-gate a.gc-pill--solid:focus-visible { color: #1a1206; }
 .gc-gate a.gc-pill--ghost { color: #F3EEE4; }
 .gc-gate a.gc-pill--ghost.is-hover, .gc-gate a.gc-pill--ghost:hover { color: #1a1206; }
+
+/* Rev 202: logo GC adegan pertama digambar 3D oleh WebGL (sama seperti logo di opening); gambar datar disembunyikan tapi tetap jadi penentu posisi */
+.gc-sc__card--logo img { opacity: 0; }
