@@ -72,7 +72,7 @@
   var FS = [
     'precision ' + PREC + ' float;',
     'uniform vec2 uRes;uniform float uT,uIn,uP,uLogoOn,uQ,uAS;uniform vec2 uM;uniform vec3 uKP,uKR;uniform vec2 uSh;',
-    'uniform float uSc,uOpen;uniform vec3 uTint,uSF,uSR,uSU;vec3 gSky;',
+    'uniform float uSc,uOpen;uniform vec3 uTint,uSF,uSR,uSU,uLC;uniform vec2 uLR;uniform float uLA;vec3 gSky;float gSM=0.;',
     'uniform vec3 uCP,uCF,uCR,uCU;uniform float uF;',
     'uniform sampler2D uLogo,uScr;',
     'const vec3 GOLD=vec3(1.,.80,.42);',
@@ -220,7 +220,7 @@
     ' return col;}',
     'vec4 logo(vec3 ro,vec3 rd,vec3 C,out float tL){',
     ' tL=1e9;if(uLogoOn<.5)return vec4(0.);',
-    ' float ay=uM.x*.5+sin(uT*.55)*.13+uKR.y,ax=-uM.y*.5+sin(uT*.43)*.03+uKR.x,az=uKR.z;',
+    ' float ay=uM.x*.5+sin(uT*.55)*.13+uKR.y,ax=-uM.y*.5+sin(uT*.43)*.03+uKR.x,az=uKR.z;if(gSM>.5){ay=uLR.y+sin(uT*.55)*.13;ax=uLR.x+sin(uT*.43)*.03;az=0.;}',
     ' float cy=cos(ay),sy=sin(ay),cx=cos(ax),sx=sin(ax),cz=cos(az),sz=sin(az);',
     ' mat3 Ry=mat3(cy,0.,-sy, 0.,1.,0., sy,0.,cy);',
     ' mat3 Rx=mat3(1.,0.,0., 0.,cx,sx, 0.,-sx,cx);',
@@ -287,7 +287,9 @@
     ' col*=smoothstep(0.,.35,uIn);',
     ' col+=GOLD*.06*exp(-length(uv)*2.2)*uIn;',
     ' col*=1.-.45*smoothstep(.45,1.25,length(uv*vec2(.85,1.)));',
-    ' col=mix(col,gSky,uSc);col*=uTint;col=col/(1.+col*.28)*1.12;',
+    ' col=mix(col,gSky,uSc);',
+    ' if(uSc>.999&&uLA>.001){gSM=1.;float zc=1.7*1.95/uLC.z;vec3 Cs=vec3(uLC.x*zc/1.7,uLC.y*zc/1.7,-zc);vec3 rl=vec3(dot(rdS,uSR),dot(rdS,uSU),-dot(rdS,uSF));float tS=1e9;vec4 l2=logo(vec3(0.),rl,Cs,tS);if(l2.a>.5)col=mix(col,l2.rgb,uLA);}',
+    ' col*=uTint;col=col/(1.+col*.28)*1.12;',
     ' col+=(bayer(gl_FragCoord.xy)-.5)*.03;',
     ' gl_FragColor=vec4(col,1.);}'
   ].join('\n');
@@ -306,7 +308,7 @@
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   var loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   var U = {};
-  ['uRes', 'uT', 'uIn', 'uP', 'uLogoOn', 'uQ', 'uAS', 'uKP', 'uKR', 'uSh', 'uM', 'uCP', 'uCF', 'uCR', 'uCU', 'uF', 'uLogo', 'uScr', 'uSc', 'uOpen', 'uSF', 'uSR', 'uSU', 'uTint'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+  ['uRes', 'uT', 'uIn', 'uP', 'uLogoOn', 'uQ', 'uAS', 'uKP', 'uKR', 'uSh', 'uM', 'uCP', 'uCF', 'uCR', 'uCU', 'uF', 'uLogo', 'uScr', 'uSc', 'uOpen', 'uSF', 'uSR', 'uSU', 'uTint', 'uLC', 'uLR', 'uLA'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
 
   function mkTex(unit) {
     var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -423,6 +425,9 @@
     var sc = sstep(0.93, 1.0, P);
     gl.uniform1f(U.uOpen, sstep(0.28, 0.98, Math.min(P, 1)));
     if (scn) { pos = [0, 0, 0]; fwd = sF; right = sR; up = sU; }
+    if (window.__gScn) window.__gScn.update(P, S);
+    var L3 = (window.__gScn && window.__gScn.logo) || { a: 0, x: 0, y: 0, h: 1, rx: 0, ry: 0 };
+    gl.uniform3f(U.uLC, L3.x, L3.y, Math.max(0.02, L3.h)); gl.uniform2f(U.uLR, L3.rx, L3.ry); gl.uniform1f(U.uLA, scn ? L3.a : 0);
     var tnt = scn && window.__gScn ? window.__gScn.tint(P) : [1, 1, 1];
     gl.uniform1f(U.uSc, sc); gl.uniform3f(U.uTint, tnt[0], tnt[1], tnt[2]);
     var kp = kickPose(S.kickType, S.kickT); gl.uniform3f(U.uKP, kp[0][0], kp[0][1], kp[0][2]); gl.uniform3f(U.uKR, kp[1][0], kp[1][1], kp[1][2]);
@@ -433,7 +438,6 @@
     gl.uniform3f(U.uCP, pos[0], pos[1], pos[2]); gl.uniform3f(U.uCF, fwd[0], fwd[1], fwd[2]);
     gl.uniform3f(U.uCR, right[0], right[1], right[2]); gl.uniform3f(U.uCU, up[0], up[1], up[2]); gl.uniform1f(U.uF, 1.7);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (window.__gScn) window.__gScn.update(P, S);
     /* tampilan HTML ikut: tombol memudar saat kamera masuk */
     gate.style.setProperty('--gp', e.toFixed(4)); gate.classList.toggle('is-diving', e > 0.02);
   }

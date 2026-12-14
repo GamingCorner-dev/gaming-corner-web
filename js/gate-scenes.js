@@ -68,7 +68,9 @@
   document.documentElement.addEventListener('pointerleave', function () { ptr.on = false; });
   window.addEventListener('touchmove', function (e) { var t0 = e.touches[0]; if (t0) { ptr.x = t0.clientX; ptr.y = t0.clientY; ptr.on = true; } }, { passive: true });
   window.addEventListener('touchend', function () { ptr.on = false; }, { passive: true });
+  var L3 = { a: 0, x: 0, y: 0, h: 1, rx: 0, ry: 0 };
   function update(p, S) {
+    L3.a = 0;
     root.classList.toggle('is-on', p > 0.93);
     root.classList.toggle('is-scn', p > 1.4);
     var ph = mqPhone.matches, rm = mqRM.matches, t = S.t || 0;
@@ -102,6 +104,8 @@
       w.style.opacity = op.toFixed(3);
       w.style.transform = 'translate3d(0,' + (ty + bob).toFixed(1) + 'px,' + z.toFixed(1) + 'px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
       w.style.zIndex = '1';
+      if (sc.is3d == null) sc.is3d = !!w.querySelector('.gc-sc__card--logo');
+      if (sc.is3d) { var lc = w.querySelector('.gc-sc__card--logo'), lr = lc.getBoundingClientRect(), VH = window.innerHeight || 1; if (lr.height > 1) { L3.a = cl(op, 0, 1); L3.x = ((lr.left + lr.right) / 2 - (window.innerWidth || 1) / 2) / VH; L3.y = (VH / 2 - (lr.top + lr.bottom) / 2) / VH; L3.h = lr.height / VH; L3.rx = rx * Math.PI / 180; L3.ry = ry * Math.PI / 180; } }
       w.style.setProperty('--sh', (50 + sc.hx * 38 + (hov ? 0 : Math.sin(t * .9 + i) * 34) + yaw * 1.2).toFixed(0) + '%');
       if (sc.vids.length) vplay(sc, !rm && op > 0.05);
     });
@@ -118,5 +122,5 @@
     var id = b.getAttribute('data-go');
     if (window.__gate && window.__gate.enterHome) window.__gate.enterHome(function () { setTimeout(function () { var t = document.querySelector(id); if (t) t.scrollIntoView({ behavior: 'smooth' }); }, 200); });
   });
-  window.__gScn = { N: N, update: update, tint: tint, setPtr: function (x, y, on) { ptr.x = x; ptr.y = y; ptr.on = on !== false; } };
+  window.__gScn = { logo: L3, N: N, update: update, tint: tint, setPtr: function (x, y, on) { ptr.x = x; ptr.y = y; ptr.on = on !== false; } };
 })();
