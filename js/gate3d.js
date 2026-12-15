@@ -471,7 +471,8 @@
   function capScroll(np) { return np; }
   function snapTarget() {   /* sesudah layar terbelah: berhenti tepat di tengah adegan terdekat, mengikuti arah scroll */
     var b = Math.floor(S.pT), f = S.pT - b, t = S.dp >= 0 ? (f > 0.18 ? b + 1 : b) : (f < 0.82 ? b : b + 1);
-    if (S.pT > nS() + 1.08) return S.pT;
+    if (S.pT >= 1.9 && S.pT < 2) return 2;
+    if (S.pT < 2 || S.pT > nS() + 1.08) return S.pT;   /* Rev 212: bagian depan (stik -> slide 1) ikut scroll, tidak ada snap */
     return Math.min(t, nS() + 1);
   }
   var snapT = 0;
@@ -481,7 +482,7 @@
   var coarse = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches), lastIn = performance.now(), ty = null;
   window.addEventListener('touchstart', function (ev) { if (!document.body.contains(gate)) { ty = null; return; } var pl = ev.target.closest && ev.target.closest('.gc-pill'); if (pl && !pl.closest('.gc-sc')) return; ty = ev.touches[0].clientY; lastIn = performance.now(); S.mxT = (ev.touches[0].clientX / window.innerWidth) * 2 - 1; S.myT = (ev.touches[0].clientY / window.innerHeight) * 2 - 1; }, { passive: true });
   window.addEventListener('touchmove', function (ev) { if (ty == null) return; if (!document.body.contains(gate)) { ty = null; return; } if (S.rew) { ev.preventDefault(); return; } var y = ev.touches[0].clientY; lastIn = performance.now(); S.mxT = (ev.touches[0].clientX / window.innerWidth) * 2 - 1; S.myT = (y / window.innerHeight) * 2 - 1; anim = null; S.dest = 'home'; S.skip = false; S.dp = ty - y; var npt = capScroll(Math.max(0, Math.min(pMax(), S.pT + (ty - y) * (S.pT >= 1 ? 0.0032 : 0.0026)))); if (S.rew) { ty = y; ev.preventDefault(); return; } S.pT = npt; ty = y; ev.preventDefault(); }, { passive: false });
-  window.addEventListener('touchend', function () { ty = null; if (S.rew) return; if (S.pT > 0.35 && S.pT < 1) diveTo(1, 900); else if (S.pT <= 0.35 && S.pT > 0) diveTo(0, 500); else if (S.pT > 1) diveTo(snapTarget(), 520); }, { passive: true });
+  window.addEventListener('touchend', function () { ty = null; if (S.rew) return; if (S.pT >= 1.9) diveTo(snapTarget(), 520); }, { passive: true });
   window.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'touch') return; lastIn = performance.now(); S.mxT = (ev.target.closest && ev.target.closest('.gc-pill, .gc-gate__scroll')) ? 0 : (ev.clientX / window.innerWidth) * 2 - 1; S.myT = (ev.clientY / window.innerHeight) * 2 - 1; });
   /* klik / tap di badan logo = dorongan (kiri -> kanan -> tengah -> ulang) */
   function hitLogo(cx, cy) {
