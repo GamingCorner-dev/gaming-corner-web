@@ -396,7 +396,7 @@
     }
     return [P, R];
   }
-  var S = { p: 0, pT: 0, mx: 0, my: 0, mxT: 0, myT: 0, t: 0, intro: 0, q: 0.7, W: 0, H: 0, frozen: false, done: false, dest: 'home', skip: false, dp: 0, kickType: -1, kickT: 9, kickIdx: 0, cam: null };
+  var S = { p: 0, pT: 0, mx: 0, my: 0, mxT: 0, myT: 0, t: 0, intro: 0, q: 0.7, W: 0, H: 0, frozen: false, done: false, dest: 'home', skip: false, dp: 0, kickType: -1, kickT: 9, kickIdx: 0, cam: null, pe: 0 };
   var need = true;
   function resize() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2), r = cv.getBoundingClientRect();
@@ -407,7 +407,7 @@
   }
   function draw() {
     resize();
-    var asp = S.W / S.H, P = S.p, e = ease(Math.min(P, 1)), scn = P > 1.0005;
+    var asp = S.W / S.H, P = effP(S.p), e = ease(Math.min(P, 1)), scn = P > 1.0005; S.pe = P;
     var yaw = S.mx * 3.14159 * (1 - sstep(0, 0.5, e)), pit = 0.52 + (S.my < 0 ? S.my * 0.95 : S.my * 0.78) * (1 - e);
     var D0 = Math.max(8.6, 9.8 / asp);
     var t0 = [0, 1.0, 0.1];
@@ -419,7 +419,7 @@
     var fwd = norm(sub(tgt, pos));
     var right = norm(cross(fwd, up0)); var up = cross(right, fwd);
     /* Revisi 200 v2: kamera adegan (ruang galaxy) selalu dihitung; layar terbelah di dalam shader mengikuti scroll */
-    var sk = S.sk != null ? S.sk : Math.max(P, 1);
+    var sk = skOf(S.p, P);
     var yw = (sk - 1) * 0.32 + Math.sin(S.t * 0.12) * 0.06 + S.mx * 0.22, pt = -0.38 + Math.sin(sk * 0.7) * 0.08 - S.my * 0.12;
     var sF = norm([Math.sin(yw) * Math.cos(pt), Math.sin(pt), -Math.cos(yw) * Math.cos(pt)]), sR = norm(cross(sF, [0, 1, 0])), sU = cross(sR, sF);
     gl.uniform3f(U.uSF, sF[0], sF[1], sF[2]); gl.uniform3f(U.uSR, sR[0], sR[1], sR[2]); gl.uniform3f(U.uSU, sU[0], sU[1], sU[2]);
@@ -429,7 +429,7 @@
     if (window.__gScn) window.__gScn.update(P, S);
     var L3 = (window.__gScn && window.__gScn.logo) || { a: 0, x: 0, y: 0, h: 1, rx: 0, ry: 0 };
     gl.uniform3f(U.uLC, L3.x, L3.y, Math.max(0.02, L3.h)); gl.uniform2f(U.uLR, L3.rx, L3.ry); gl.uniform1f(U.uLA, scn ? L3.a : 0);
-    var tnt = window.__gScn && (S.sk != null ? sk > 1.0005 : scn) ? window.__gScn.tint(sk) : [1, 1, 1];
+    var tnt = window.__gScn && (sk > 1.0005) ? window.__gScn.tint(sk) : [1, 1, 1];
     gl.uniform1f(U.uSc, sc); gl.uniform3f(U.uTint, tnt[0], tnt[1], tnt[2]);
     var kp = kickPose(S.kickType, S.kickT); gl.uniform3f(U.uKP, kp[0][0], kp[0][1], kp[0][2]); gl.uniform3f(U.uKR, kp[1][0], kp[1][1], kp[1][2]);
     gl.uniform2f(U.uSh, S.kickType === 3 ? S.kickT : -1, Math.min(1, 0.45 + (S.W / S.H) * 0.55));
@@ -452,18 +452,27 @@
   }
   var anim = null;
   function nS() { return window.__gScn ? window.__gScn.N : 0; }
-  function pMax() { return nS() ? nS() + 1.35 : 1; }
-  /* Rev 209: scroll terus melewati slide terakhir -> putar balik ke stik PS (layar menutup), bukan masuk Home */
-  var rewPh = 0, skT0 = 0;
-  function rewind() { if (S.rew) return; S.rew = true; rewPh = 1; clearTimeout(snapT); S.sk = nS() + 1; skT0 = performance.now(); diveTo(nS() + 1.45, 380, true); }
-  function capScroll(np) {
-    var N = nS(); if (!N) return np;
-    if (np > N + 1.12) { if (S.pT >= N + 0.85) { rewind(); return S.pT; } return N + 1; }
-    return np;
+  function pMax() { return nS() ? nS() + 2 : 1; }
+  /* Rev 211: ending ikut scroll (scrub). Sesudah slide terakhir (p = N+1): E = 0..1.
+     E 0..0.3  slide terakhir terbang lewat; E 0.3..1 kamera mundur keluar dari layar, layar menutup ke stik PS.
+     Berhenti scroll = tampilan berhenti; scroll naik = kembali masuk ke layar. */
+  var E_CUT = 0.3;
+  function effP(p) {
+    var N = nS(); if (!N || p <= N + 1) return p;
+    var E = Math.min(1, p - (N + 1));
+    if (E <= E_CUT) return N + 1 + E * 1.5;
+    return Math.max(0, 1 - (E - E_CUT) / (1 - E_CUT));
   }
+  function skOf(p, pe) {
+    var N = nS(); if (!N || p <= N + 1) return Math.max(pe, 1);
+    var E = Math.min(1, p - (N + 1)), u = E * E * (3 - 2 * E);
+    return mix(N + 1, 1, u);
+  }
+  function capScroll(np) { return np; }
   function snapTarget() {   /* sesudah layar terbelah: berhenti tepat di tengah adegan terdekat, mengikuti arah scroll */
     var b = Math.floor(S.pT), f = S.pT - b, t = S.dp >= 0 ? (f > 0.18 ? b + 1 : b) : (f < 0.82 ? b : b + 1);
-    return Math.min(S.pT > nS() + 1.25 ? pMax() : t, pMax());
+    if (S.pT > nS() + 1.08) return S.pT;
+    return Math.min(t, nS() + 1);
   }
   var snapT = 0;
   function snapSoon(ms) { clearTimeout(snapT); snapT = setTimeout(function () { if (S.pT > 1 && !anim) diveTo(snapTarget(), 520); }, ms); }
@@ -488,7 +497,7 @@
   var pd = null;
   window.addEventListener('pointerdown', function (ev) { if (ev.target.closest && ev.target.closest('.gc-pill, .gc-gate__scroll')) { pd = null; return; } pd = { x: ev.clientX, y: ev.clientY, t: performance.now() }; });
   window.addEventListener('pointerup', function (ev) {
-    if (!pd || S.done || S.p > 0.04 || anim || S.dest === 'shop') { pd = null; return; }
+    if (!pd || S.done || S.pe > 0.04 || anim || S.dest === 'shop') { pd = null; return; }
     var moved = Math.hypot(ev.clientX - pd.x, ev.clientY - pd.y), dtp = performance.now() - pd.t; pd = null;
     if (moved > 10 || dtp > 600) return;
     if (S.kickType >= 0 && (S.kickT < 0.6 || S.kickType === 3)) return;
@@ -510,10 +519,8 @@
     if (S.kickType >= 0) { S.kickT += dt * 0.6; if (S.kickT > 2.6) S.kickType = -1; }
     S.t += dt; S.intro = Math.min(1, (now - started) / 2200);
     if (anim) { var k = Math.min(1, (now - anim.t0) / anim.ms); S.pT = mix(anim.a, anim.v, anim.out ? 1 - Math.pow(1 - k, 2.2) : k * k * (3 - 2 * k)); if (k >= 1) anim = null; }
-    if (S.rew && !anim) { if (rewPh === 1) { rewPh = 2; S.p = 1; S.pT = 1; diveTo(0, 1250, true); } else { rewPh = 0; S.rew = false; S.sk = null; } }
-    if (S.rew) { var kk = Math.min(1, (now - skT0) / 1500); S.sk = mix(nS() + 1, 1, 1 - Math.pow(1 - kk, 2)); }
     if (coarse && now - lastIn > 1500 && !anim) { S.mxT = 0.3 * Math.sin(S.t * 0.5); S.myT = 0.28 * Math.sin(S.t * 0.5 + 1); }
-    if (S.rew) S.p = S.pT; else S.p += (S.pT - S.p) * Math.min(1, dt * 7);
+    S.p += (S.pT - S.p) * Math.min(1, dt * 7);
     S.mx += (S.mxT - S.mx) * Math.min(1, dt * 3); S.my += (S.myT - S.my) * Math.min(1, dt * 3);
     draw();
     /* kualitas otomatis */
@@ -521,15 +528,15 @@
     if (slow > 24 && S.q > 0.36) { S.q = Math.max(0.36, S.q * 0.82); slow = 0; }
     if (S.p > 0.985 && S.dest === 'shop' && !S.done) { S.done = true; var sb = intro.querySelector('.gc-intro__shopbtn'); if (sb) sb.click(); else window.location.href = 'shop.html'; }
     var LV = nS() ? nS() + 1.5 : 0.985;
-    var want = nS() ? (S.skip ? S.p > 0.985 : S.p > LV) : S.p > 0.985;
-    if (want && !S.fading && S.dest !== 'shop') { S.fading = true; intro.style.transition = 'opacity .6s ease'; intro.style.opacity = '0'; setTimeout(function () { if (S.skip || !nS() ? S.p > 0.95 : S.p > LV - 0.1) leave(); else S.fading = false; }, 620); }
-    if (S.fading && !S.done && (S.skip || !nS() ? S.p < 0.9 : S.p < LV - 0.3)) { S.fading = false; intro.style.opacity = '1'; }
+    var want = nS() ? (S.skip ? S.pe > 0.985 : S.pe > LV) : S.p > 0.985;
+    if (want && !S.fading && S.dest !== 'shop') { S.fading = true; intro.style.transition = 'opacity .6s ease'; intro.style.opacity = '0'; setTimeout(function () { if (S.skip || !nS() ? S.pe > 0.95 : S.pe > LV - 0.1) leave(); else S.fading = false; }, 620); }
+    if (S.fading && !S.done && (S.skip || !nS() ? S.pe < 0.9 : S.pe < LV - 0.3)) { S.fading = false; intro.style.opacity = '1'; }
     requestAnimationFrame(frame);
   }
   intro.classList.add('gc-intro--3d');
   window.__gate = {
     S: S,
-    render: function (p, mx, my, t, intro01, q, kt, ktime) { S.frozen = true; S.kickType = kt == null ? -1 : kt; S.kickT = ktime || 0; S.p = p; S.pT = p; S.mx = mx || 0; S.my = my || 0; S.t = t || 0; S.intro = intro01 == null ? 1 : intro01; if (q) S.q = q; draw(); },
+    render: function (p, mx, my, t, intro01, q, kt, ktime) { S.frozen = true; S.kickType = kt == null ? -1 : kt; S.kickT = ktime || 0; S.p = p; S.pT = p; S.pe = effP(p); S.mx = mx || 0; S.my = my || 0; S.t = t || 0; S.intro = intro01 == null ? 1 : intro01; if (q) S.q = q; draw(); },
     enterHome: function (cb) { if (S.fading || S.done) return; S.skip = true; S.fading = true; intro.style.transition = 'opacity .6s ease'; intro.style.opacity = '0'; setTimeout(function () { leave(); if (cb) cb(); }, 620); },
     err: function () { return window.__gateErr || null; }
   };
