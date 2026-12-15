@@ -419,7 +419,8 @@
     var fwd = norm(sub(tgt, pos));
     var right = norm(cross(fwd, up0)); var up = cross(right, fwd);
     /* Revisi 200 v2: kamera adegan (ruang galaxy) selalu dihitung; layar terbelah di dalam shader mengikuti scroll */
-    var yw = (Math.max(P, 1) - 1) * 0.32 + Math.sin(S.t * 0.12) * 0.06 + S.mx * 0.22, pt = -0.38 + Math.sin(Math.max(P, 1) * 0.7) * 0.08 - S.my * 0.12;
+    var sk = S.sk != null ? S.sk : Math.max(P, 1);
+    var yw = (sk - 1) * 0.32 + Math.sin(S.t * 0.12) * 0.06 + S.mx * 0.22, pt = -0.38 + Math.sin(sk * 0.7) * 0.08 - S.my * 0.12;
     var sF = norm([Math.sin(yw) * Math.cos(pt), Math.sin(pt), -Math.cos(yw) * Math.cos(pt)]), sR = norm(cross(sF, [0, 1, 0])), sU = cross(sR, sF);
     gl.uniform3f(U.uSF, sF[0], sF[1], sF[2]); gl.uniform3f(U.uSR, sR[0], sR[1], sR[2]); gl.uniform3f(U.uSU, sU[0], sU[1], sU[2]);
     var sc = sstep(0.93, 1.0, P);
@@ -428,7 +429,7 @@
     if (window.__gScn) window.__gScn.update(P, S);
     var L3 = (window.__gScn && window.__gScn.logo) || { a: 0, x: 0, y: 0, h: 1, rx: 0, ry: 0 };
     gl.uniform3f(U.uLC, L3.x, L3.y, Math.max(0.02, L3.h)); gl.uniform2f(U.uLR, L3.rx, L3.ry); gl.uniform1f(U.uLA, scn ? L3.a : 0);
-    var tnt = scn && window.__gScn ? window.__gScn.tint(P) : [1, 1, 1];
+    var tnt = window.__gScn && (S.sk != null ? sk > 1.0005 : scn) ? window.__gScn.tint(sk) : [1, 1, 1];
     gl.uniform1f(U.uSc, sc); gl.uniform3f(U.uTint, tnt[0], tnt[1], tnt[2]);
     var kp = kickPose(S.kickType, S.kickT); gl.uniform3f(U.uKP, kp[0][0], kp[0][1], kp[0][2]); gl.uniform3f(U.uKR, kp[1][0], kp[1][1], kp[1][2]);
     gl.uniform2f(U.uSh, S.kickType === 3 ? S.kickT : -1, Math.min(1, 0.45 + (S.W / S.H) * 0.55));
@@ -453,9 +454,8 @@
   function nS() { return window.__gScn ? window.__gScn.N : 0; }
   function pMax() { return nS() ? nS() + 1.35 : 1; }
   /* Rev 209: scroll terus melewati slide terakhir -> putar balik ke stik PS (layar menutup), bukan masuk Home */
-  var rewPh = 0;
-  function rewind() { if (S.rew) return; S.rew = true; rewPh = 1; clearTimeout(snapT); rewVeil(1); diveTo(nS() + 1.45, 380, true); }
-  function rewVeil(on) { var v = gate.querySelector('.gc-rewveil'); if (!v) { v = document.createElement('div'); v.className = 'gc-rewveil'; v.style.cssText = 'position:absolute;inset:0;background:#06040f;opacity:0;pointer-events:none;z-index:6;transition:opacity .14s linear'; gate.appendChild(v); v.getBoundingClientRect(); } v.style.transition = 'opacity ' + (on ? '.16s' : '.22s') + ' linear'; v.style.opacity = on ? '1' : '0'; }   /* 1) slide terakhir lewat; 2) layar menutup & kamera keluar ke stik */
+  var rewPh = 0, skT0 = 0;
+  function rewind() { if (S.rew) return; S.rew = true; rewPh = 1; clearTimeout(snapT); S.sk = nS() + 1; skT0 = performance.now(); diveTo(nS() + 1.45, 380, true); }
   function capScroll(np) {
     var N = nS(); if (!N) return np;
     if (np > N + 1.12) { if (S.pT >= N + 0.85) { rewind(); return S.pT; } return N + 1; }
@@ -510,7 +510,8 @@
     if (S.kickType >= 0) { S.kickT += dt * 0.6; if (S.kickT > 2.6) S.kickType = -1; }
     S.t += dt; S.intro = Math.min(1, (now - started) / 2200);
     if (anim) { var k = Math.min(1, (now - anim.t0) / anim.ms); S.pT = mix(anim.a, anim.v, anim.out ? 1 - Math.pow(1 - k, 2.2) : k * k * (3 - 2 * k)); if (k >= 1) anim = null; }
-    if (S.rew && !anim) { if (rewPh === 1) { rewPh = 2; S.p = 1; S.pT = 1; rewVeil(0); diveTo(0, 1250, true); } else { rewPh = 0; S.rew = false; } }
+    if (S.rew && !anim) { if (rewPh === 1) { rewPh = 2; S.p = 1; S.pT = 1; diveTo(0, 1250, true); } else { rewPh = 0; S.rew = false; S.sk = null; } }
+    if (S.rew) { var kk = Math.min(1, (now - skT0) / 1500); S.sk = mix(nS() + 1, 1, 1 - Math.pow(1 - kk, 2)); }
     if (coarse && now - lastIn > 1500 && !anim) { S.mxT = 0.3 * Math.sin(S.t * 0.5); S.myT = 0.28 * Math.sin(S.t * 0.5 + 1); }
     if (S.rew) S.p = S.pT; else S.p += (S.pT - S.p) * Math.min(1, dt * 7);
     S.mx += (S.mxT - S.mx) * Math.min(1, dt * 3); S.my += (S.myT - S.my) * Math.min(1, dt * 3);
