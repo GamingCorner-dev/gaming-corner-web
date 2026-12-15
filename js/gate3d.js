@@ -451,19 +451,28 @@
   }
   var anim = null;
   function nS() { return window.__gScn ? window.__gScn.N : 0; }
-  function pMax() { return nS() ? nS() + 1.6 : 1; }
+  function pMax() { return nS() ? nS() + 1.35 : 1; }
+  /* Rev 209: scroll terus melewati slide terakhir -> putar balik ke stik PS (layar menutup), bukan masuk Home */
+  var rewPh = 0;
+  function rewind() { if (S.rew) return; S.rew = true; rewPh = 1; clearTimeout(snapT); rewVeil(1); diveTo(nS() + 1.45, 380, true); }
+  function rewVeil(on) { var v = gate.querySelector('.gc-rewveil'); if (!v) { v = document.createElement('div'); v.className = 'gc-rewveil'; v.style.cssText = 'position:absolute;inset:0;background:#06040f;opacity:0;pointer-events:none;z-index:6;transition:opacity .14s linear'; gate.appendChild(v); v.getBoundingClientRect(); } v.style.transition = 'opacity ' + (on ? '.16s' : '.22s') + ' linear'; v.style.opacity = on ? '1' : '0'; }   /* 1) slide terakhir lewat; 2) layar menutup & kamera keluar ke stik */
+  function capScroll(np) {
+    var N = nS(); if (!N) return np;
+    if (np > N + 1.12) { if (S.pT >= N + 0.85) { rewind(); return S.pT; } return N + 1; }
+    return np;
+  }
   function snapTarget() {   /* sesudah layar terbelah: berhenti tepat di tengah adegan terdekat, mengikuti arah scroll */
     var b = Math.floor(S.pT), f = S.pT - b, t = S.dp >= 0 ? (f > 0.18 ? b + 1 : b) : (f < 0.82 ? b : b + 1);
     return Math.min(S.pT > nS() + 1.25 ? pMax() : t, pMax());
   }
   var snapT = 0;
   function snapSoon(ms) { clearTimeout(snapT); snapT = setTimeout(function () { if (S.pT > 1 && !anim) diveTo(snapTarget(), 520); }, ms); }
-  function diveTo(v, ms) { var a = S.pT, t0 = performance.now(); anim = { a: a, v: v, t0: t0, ms: ms }; }
-  window.addEventListener('wheel', function (ev) { if (!document.body.contains(gate)) return; anim = null; S.dest = 'home'; S.skip = false; S.dp = ev.deltaY; S.pT = Math.max(0, Math.min(pMax(), S.pT + ev.deltaY * 0.0011 * (S.pT >= 1 ? 1.35 : 1))); snapSoon(170); ev.preventDefault(); }, { passive: false });
+  function diveTo(v, ms, out) { var a = S.pT, t0 = performance.now(); anim = { a: a, v: v, t0: t0, ms: ms, out: !!out }; }
+  window.addEventListener('wheel', function (ev) { if (!document.body.contains(gate)) return; if (S.rew) { ev.preventDefault(); return; } anim = null; S.dest = 'home'; S.skip = false; S.dp = ev.deltaY; var npw = capScroll(Math.max(0, Math.min(pMax(), S.pT + ev.deltaY * 0.0011 * (S.pT >= 1 ? 1.35 : 1)))); if (S.rew) { ev.preventDefault(); return; } S.pT = npw; snapSoon(170); ev.preventDefault(); }, { passive: false });
   var coarse = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches), lastIn = performance.now(), ty = null;
   window.addEventListener('touchstart', function (ev) { if (!document.body.contains(gate)) { ty = null; return; } var pl = ev.target.closest && ev.target.closest('.gc-pill'); if (pl && !pl.closest('.gc-sc')) return; ty = ev.touches[0].clientY; lastIn = performance.now(); S.mxT = (ev.touches[0].clientX / window.innerWidth) * 2 - 1; S.myT = (ev.touches[0].clientY / window.innerHeight) * 2 - 1; }, { passive: true });
-  window.addEventListener('touchmove', function (ev) { if (ty == null) return; if (!document.body.contains(gate)) { ty = null; return; } var y = ev.touches[0].clientY; lastIn = performance.now(); S.mxT = (ev.touches[0].clientX / window.innerWidth) * 2 - 1; S.myT = (y / window.innerHeight) * 2 - 1; anim = null; S.dest = 'home'; S.skip = false; S.dp = ty - y; S.pT = Math.max(0, Math.min(pMax(), S.pT + (ty - y) * (S.pT >= 1 ? 0.0032 : 0.0026))); ty = y; ev.preventDefault(); }, { passive: false });
-  window.addEventListener('touchend', function () { ty = null; if (S.pT > 0.35 && S.pT < 1) diveTo(1, 900); else if (S.pT <= 0.35 && S.pT > 0) diveTo(0, 500); else if (S.pT > 1) diveTo(snapTarget(), 520); }, { passive: true });
+  window.addEventListener('touchmove', function (ev) { if (ty == null) return; if (!document.body.contains(gate)) { ty = null; return; } if (S.rew) { ev.preventDefault(); return; } var y = ev.touches[0].clientY; lastIn = performance.now(); S.mxT = (ev.touches[0].clientX / window.innerWidth) * 2 - 1; S.myT = (y / window.innerHeight) * 2 - 1; anim = null; S.dest = 'home'; S.skip = false; S.dp = ty - y; var npt = capScroll(Math.max(0, Math.min(pMax(), S.pT + (ty - y) * (S.pT >= 1 ? 0.0032 : 0.0026)))); if (S.rew) { ty = y; ev.preventDefault(); return; } S.pT = npt; ty = y; ev.preventDefault(); }, { passive: false });
+  window.addEventListener('touchend', function () { ty = null; if (S.rew) return; if (S.pT > 0.35 && S.pT < 1) diveTo(1, 900); else if (S.pT <= 0.35 && S.pT > 0) diveTo(0, 500); else if (S.pT > 1) diveTo(snapTarget(), 520); }, { passive: true });
   window.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'touch') return; lastIn = performance.now(); S.mxT = (ev.target.closest && ev.target.closest('.gc-pill, .gc-gate__scroll')) ? 0 : (ev.clientX / window.innerWidth) * 2 - 1; S.myT = (ev.clientY / window.innerHeight) * 2 - 1; });
   /* klik / tap di badan logo = dorongan (kiri -> kanan -> tengah -> ulang) */
   function hitLogo(cx, cy) {
@@ -500,9 +509,10 @@
     var dt = Math.min(0.1, (now - last) / 1000); last = now;
     if (S.kickType >= 0) { S.kickT += dt * 0.6; if (S.kickT > 2.6) S.kickType = -1; }
     S.t += dt; S.intro = Math.min(1, (now - started) / 2200);
-    if (anim) { var k = Math.min(1, (now - anim.t0) / anim.ms); S.pT = mix(anim.a, anim.v, k * k * (3 - 2 * k)); if (k >= 1) anim = null; }
+    if (anim) { var k = Math.min(1, (now - anim.t0) / anim.ms); S.pT = mix(anim.a, anim.v, anim.out ? 1 - Math.pow(1 - k, 2.2) : k * k * (3 - 2 * k)); if (k >= 1) anim = null; }
+    if (S.rew && !anim) { if (rewPh === 1) { rewPh = 2; S.p = 1; S.pT = 1; rewVeil(0); diveTo(0, 1250, true); } else { rewPh = 0; S.rew = false; } }
     if (coarse && now - lastIn > 1500 && !anim) { S.mxT = 0.3 * Math.sin(S.t * 0.5); S.myT = 0.28 * Math.sin(S.t * 0.5 + 1); }
-    S.p += (S.pT - S.p) * Math.min(1, dt * 7);
+    if (S.rew) S.p = S.pT; else S.p += (S.pT - S.p) * Math.min(1, dt * 7);
     S.mx += (S.mxT - S.mx) * Math.min(1, dt * 3); S.my += (S.myT - S.my) * Math.min(1, dt * 3);
     draw();
     /* kualitas otomatis */

@@ -110,7 +110,7 @@
       if (sc.vids.length) vplay(sc, !rm && op > 0.05);
     });
     dots.forEach(function (d, i) { d.classList.toggle('on', i === Math.round(cl(p - 2, 0, N - 1))); });
-    hint.textContent = p > 2 + N - 1 - 0.3 ? 'Scroll to enter Home' : 'Scroll';
+    hint.textContent = p > 2 + N - 1 - 0.3 ? 'Scroll to restart' : 'Scroll';
   }
   function tint(p) {
     var x = cl(p - 2, 0, N - 1), i = Math.floor(x), j = Math.min(N - 1, i + 1), f = x - i, a = SC[i].tint, b = SC[j].tint;
