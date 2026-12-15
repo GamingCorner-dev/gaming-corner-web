@@ -113,3 +113,7 @@
 @media (min-width: 721px) and (min-aspect-ratio: 1/1) {
   .gc-sc__card--logo { max-width: min(336px, 38vh); }
 }
+
+/* Rev 214: gambar/video selalu pas DI DALAM kaca (iPhone Safari: tinggi 100% di kotak aspect-ratio membuat isi turun & keluar garis di bawah). Ukuran dihitung pasti, tidak bergantung pada persen tinggi. */
+.gc-sc__card:not(.gc-sc__card--logo):not(.gc-sc__card--vid) > img { position: absolute; left: 7px; top: 7px; width: calc(100% - 14px); height: calc(100% - 14px); max-width: none; }
+.gc-sc__card--vid > video { position: absolute; left: 6px; top: 6px; width: calc(100% - 12px); height: calc(100% - 12px); max-width: none; }
