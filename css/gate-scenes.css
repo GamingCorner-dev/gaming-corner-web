@@ -117,3 +117,32 @@
 /* Rev 214: gambar/video selalu pas DI DALAM kaca (iPhone Safari: tinggi 100% di kotak aspect-ratio membuat isi turun & keluar garis di bawah). Ukuran dihitung pasti, tidak bergantung pada persen tinggi. */
 .gc-sc__card:not(.gc-sc__card--logo):not(.gc-sc__card--vid) > img { position: absolute; left: 7px; top: 7px; width: calc(100% - 14px); height: calc(100% - 14px); max-width: none; }
 .gc-sc__card--vid > video { position: absolute; left: 6px; top: 6px; width: calc(100% - 12px); height: calc(100% - 12px); max-width: none; }
+
+/* Rev 215: HP saja - tulisan (judul, deskripsi, tombol/chip) naik 24px (18px di layar pendek) supaya tidak mepet ke kotak kaca di bawahnya. PC tidak berubah. */
+@media (max-width: 720px), (max-aspect-ratio: 1/1) {
+  .gc-sc__s:not(.gc-sc__s--logo) .gc-sc__head { top: -24px; }
+}
+@media (max-width: 720px) and (max-height: 700px), (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .gc-sc__s:not(.gc-sc__s--logo) .gc-sc__head { top: -18px; }
+}
+/* Rev 215: slide Games di HP naik lebih tinggi lagi (tulisannya terlalu rendah dibanding kotak video) */
+@media (max-width: 720px), (max-aspect-ratio: 1/1) {
+  .gc-sc__s.gc-sc__s--games:not(.gc-sc__s--logo) .gc-sc__head { top: -40px; }
+}
+@media (max-width: 720px) and (max-height: 700px), (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .gc-sc__s.gc-sc__s--games:not(.gc-sc__s--logo) .gc-sc__head { top: -34px; }
+}
+/* Rev 215: slide TGI di HP juga naik lebih tinggi */
+@media (max-width: 720px), (max-aspect-ratio: 1/1) {
+  .gc-sc__s:has(.gc-sc__card--tgi):not(.gc-sc__s--logo) .gc-sc__head { top: -74px; }
+}
+@media (max-width: 720px) and (max-height: 700px), (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .gc-sc__s:has(.gc-sc__card--tgi):not(.gc-sc__s--logo) .gc-sc__head { top: -64px; }
+}
+/* Rev 215: slide Contact (QR) di HP juga naik lebih tinggi */
+@media (max-width: 720px), (max-aspect-ratio: 1/1) {
+  .gc-sc__s:has(.gc-sc__card--qr):not(.gc-sc__s--logo) .gc-sc__head { top: -74px; }
+}
+@media (max-width: 720px) and (max-height: 700px), (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .gc-sc__s:has(.gc-sc__card--qr):not(.gc-sc__s--logo) .gc-sc__head { top: -64px; }
+}
