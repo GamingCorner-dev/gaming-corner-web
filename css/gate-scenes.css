@@ -156,3 +156,14 @@
 
 /* Rev 218: lingkaran emas saat hover/sentuh kapsul (VD Tournament, CS2 Quiz, dll) dulu tetap 280px sehingga kapsul yang lebih lebar tidak tertutup penuh (sisa gelap + tulisan gelap di atas gelap). Sekarang ukurannya mengikuti lebar kapsul, selalu cukup untuk menutup seluruhnya dari ujung mana pun. */
 .gc-sc .gc-pill__fill { width: max(280px, 300%); height: auto; aspect-ratio: 1 / 1; margin: 0; translate: -50% -50%; }
+
+/* Rev 219: HP saja - logo GC di slide pertama diperkecil ~9% dan digeser sedikit ke atas supaya tidak mepet ke tulisan "SCROLL". PC tidak berubah. */
+@media (max-width: 720px), (max-aspect-ratio: 1/1) {
+  .gc-sc__card--logo { max-width: min(300px, 31vh); position: relative; top: -10px; }
+}
+@media (max-width: 720px), (max-aspect-ratio: 1/1) {
+  .gc-sc__s:has(.gc-sc__card--logo) .gc-sc__head { top: calc(-24px - 1.5vh); } /* tulisan tetap di posisi semula walau logo mengecil */
+}
+@media (max-width: 720px) and (max-height: 700px), (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .gc-sc__s:has(.gc-sc__card--logo) .gc-sc__head { top: calc(-18px - 1.5vh); }
+}
