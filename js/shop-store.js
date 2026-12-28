@@ -190,3 +190,10 @@
       .catch(function () { /* tetap pakai data cadangan */ });
   }
 })();
+
+/* Rev 226: blokir menu simpan gambar (klik kanan / tahan lama) dan drag pada foto item + foto besar (lightbox). */
+(function () {
+  function inPhoto(t) { return t && t.closest && t.closest('#st-root .st-art, .st-lb__stage, .st-lb__img'); }
+  document.addEventListener('contextmenu', function (e) { if (inPhoto(e.target)) e.preventDefault(); }, true);
+  document.addEventListener('dragstart', function (e) { if (inPhoto(e.target)) e.preventDefault(); }, true);
+})();
