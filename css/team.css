@@ -116,3 +116,9 @@ html.team-open, html.team-open body { overflow: hidden; }
 /* Revisi 122 - kartu Leader (Krixie): ukuran sama dengan kartu lain, tetapi melebar ke samping (2 kolom) karena tulisannya panjang */
 .team__row--wide .team__card { grid-column: span 2; }
 @media (max-width: 720px) { .team__row--wide .team__card { grid-column: auto; } }
+
+/* Rev 223: HP saja - pop-up Staff tidak penuh layar: melayang, ada jarak, sudut melengkung, latar gelap terlihat di pinggir. PC tidak berubah. */
+@media (max-width: 720px) {
+  .team-modal { padding: 40px 16px; align-items: center; }
+  .team-modal__panel { height: auto; max-height: 100%; border-radius: 16px; border-width: 1px; padding: 24px 16px 28px; }
+}
