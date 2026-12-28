@@ -508,3 +508,10 @@ button.rs-opt.rs-opt--hl { opacity: 1; border-color: rgba(240,197,94,.75); backg
 .rc-chk input { width: 20px; height: 20px; accent-color: #F0C55E; flex: none; cursor: pointer; }
 /* Revisi 150 - elemen yang disembunyikan (hidden) benar-benar hilang, tidak tertimpa display lain */
 .rc-status[hidden], .rc-newmail[hidden], .rc-warn[hidden], [data-mailonly][hidden], [data-mailstatus][hidden] { display: none !important; }
+
+/* Rev 226: foto item tidak bisa disimpan/diseret/dipilih oleh orang awam (klik kanan, tahan lama, drag dinonaktifkan).
+   Foto di daftar tidak menerima klik sendiri (klik tetap diteruskan ke kotaknya, jadi lightbox tetap terbuka). */
+.gc-inline #st-root .st-art, .gc-inline #st-root .st-art .st-img, .st-lb__stage, .st-lb__img {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none;
+}
+.gc-inline #st-root .st-art .st-img { pointer-events: none; }
