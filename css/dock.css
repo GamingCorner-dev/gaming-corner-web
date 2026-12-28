@@ -236,3 +236,12 @@ html body .gc-dock { bottom: calc(18px + 42px + 10px + env(safe-area-inset-botto
   .gcw .gcw__panel { bottom: 52px; width: min(340px, calc(100vw - 20px)); }
   html body .gc-dock { bottom: 137px; }
 }
+
+/* Rev 224: HP saja - saat menu hamburger terbuka, tombol bulat kiri (Sponsor, Staff, Musik, Chat) disembunyikan
+   supaya tidak menutupi tulisan menu. Muncul lagi saat menu ditutup. PC tidak berubah. */
+@media (max-width: 720px) {
+  html:has(#main-nav.is-open) .gc-dock,
+  html:has(#main-nav.is-open) .gcw {
+    opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;
+  }
+}
