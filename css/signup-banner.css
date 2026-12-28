@@ -66,3 +66,17 @@
   .signup__facts li { white-space: normal; }
   .signup__btn { min-height: 58px; font-size: 18px; }
 }
+
+/* Rev 220: HP saja - tombol "Register your team →" selalu satu baris (sebelumnya pecah jadi dua baris). Ukuran huruf menyesuaikan lebar layar; PC tidak berubah. */
+@media (max-width: 720px) {
+  .signup__btn[href*="docs.google.com/forms"] { white-space: nowrap; padding: 0 18px; gap: 8px; font-size: clamp(13px, 4.1vw, 18px); }
+}
+/* Rev 221: HP saja - tombol "Watch VD Tournament →" juga selalu satu baris. (Tombol "Register interest" diganti teksnya jadi "Register" di index.html, jadi sudah muat satu baris tanpa aturan khusus.) */
+@media (max-width: 720px) {
+  .signup__btn[data-modal="vd-videos"] { white-space: nowrap; padding: 0 14px; gap: 8px; font-size: clamp(11px, 3.85vw, 18px); }
+}
+
+/* Rev 222: HP saja - kata "interest" disembunyikan, jadi tombol hanya "Register". PC tetap "Register interest". */
+@media (max-width: 720px) {
+  .signup__more { display: none; }
+}
