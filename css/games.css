@@ -28,7 +28,7 @@ button.gm-card:hover .gm-go i { transform: translateX(4px); }
 .sn__overlay[hidden] { display: none; }
 .sn__big { margin: 0; font: 800 clamp(1.6rem, 6vw, 2.2rem) var(--font-display); color: var(--gold); letter-spacing: .02em; text-shadow: 0 0 18px rgba(232, 190, 110, .45); }
 .sn__small { margin: 0 0 4px; color: var(--text-2); font-size: .95rem; }
-.sn__pad { display: none; margin: 16px auto 0; width: 190px; grid-template-columns: repeat(3, 1fr); grid-template-areas: ". up ." "left down right"; gap: 8px; }
+.sn__pad { display: none; margin: 16px auto 0; width: 190px; grid-template-columns: repeat(3, 1fr); grid-template-areas: ". up ." "left . right" ". down ."; gap: 8px; }
 .sn__pad button { height: 54px; border-radius: 14px; font: 700 1.4rem var(--font-body); color: var(--gold); background: #15120c; border: 1px solid rgba(255, 220, 160, .3); touch-action: manipulation; }
 .sn__pad button:active { background: rgba(232, 190, 110, .18); }
 .sn__pad [data-d=up] { grid-area: up; } .sn__pad [data-d=left] { grid-area: left; } .sn__pad [data-d=down] { grid-area: down; } .sn__pad [data-d=right] { grid-area: right; }
@@ -84,3 +84,5 @@ button.gm-card:hover .gm-go i { transform: translateX(4px); }
 .ch__sw { display: grid; grid-template-columns: 1fr 1fr; width: 22px; height: 22px; border-radius: 5px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .18); flex: none; }
 .ch__sw i { display: block; }
 @media (max-width: 520px) { .ch__theme { font-size: .76rem; padding: 5px 10px 5px 6px; } }
+
+/* Rev 225: tombol panah Snake disusun seperti d-pad: bawah turun satu baris di bawah tengah (kiri/kanan di baris tengah). */
