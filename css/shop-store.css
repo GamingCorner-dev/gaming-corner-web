@@ -515,3 +515,15 @@ button.rs-opt.rs-opt--hl { opacity: 1; border-color: rgba(240,197,94,.75); backg
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none;
 }
 .gc-inline #st-root .st-art .st-img { pointer-events: none; }
+
+/* Rev 227: HP saja - pop-up foto item melayang seperti pop-up Staff: ada jarak di semua sisi, garis pinggir emas melengkung terlihat
+   (foto dan tombol berada DI DALAM bingkai, dengan jarak), tinggi kotak mengikuti foto. PC tidak berubah. */
+@media (max-width: 720px) {
+  .st-lb__box { width: calc(100vw - 32px); height: auto; max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px);
+    padding: 12px; gap: 10px; background: #0e0c0a; border: 1px solid rgba(232, 190, 110, .55); border-radius: 16px;
+    box-shadow: 0 0 40px rgba(232, 190, 110, .1), 0 30px 80px rgba(0, 0, 0, .7); }
+  .st-lb__x { top: 22px; right: 22px; }
+  .st-lb__stage { flex: 0 1 auto; display: flex; align-items: center; justify-content: center; min-height: 160px; border-radius: 10px; }
+  .st-lb__img { position: static; inset: auto; width: 100%; height: auto; max-height: calc(100vh - 195px); max-height: calc(100dvh - 195px); object-fit: contain; }
+  .st-lb__bar { padding: 2px 4px 0; border-top: 0; background: transparent; }
+}
